@@ -99,7 +99,9 @@ export class DiceScene {
     this.idleDice = [];
     this.activeEffects = [];
     this.cameraShake = null;
+    this.isPortraitCamera = false;
     this._baseCamPos = new THREE.Vector3();
+    this._baseLookAt = new THREE.Vector3(0, -0.35, 0.3);
     this._particleTexture = createGlowParticleTexture();
     this.isDisposed = false;
 
@@ -150,19 +152,52 @@ export class DiceScene {
   }
 
   _updateCameraForAspect(aspect) {
-    // Keep the full rectangular tray nicely framed on both widescreen desktop and tall mobile phones
-    const traySpanX = (ARENA_HALF_W + 1.15) * 2;
-    const traySpanZ = (ARENA_HALF_D + 1.15) * 2;
+    const safeAspect = Math.max(0.35, aspect);
+    const isPortrait = safeAspect < 0.85;
+    this.isPortraitCamera = isPortrait;
+
+    // Slightly wider FOV on portrait phones keeps the vertical tray generous and dice big & readable
+    const targetFov = isPortrait ? 46 : safeAspect > 1.9 ? 42 : 40;
+    if (this.camera.fov !== targetFov) {
+      this.camera.fov = targetFov;
+      this.camera.updateProjectionMatrix();
+    }
+
     const vFovRad = (this.camera.fov * Math.PI) / 180;
-    const hFovRad = 2 * Math.atan(Math.tan(vFovRad / 2) * Math.max(0.45, aspect));
+    const hFovRad = 2 * Math.atan(Math.tan(vFovRad / 2) * safeAspect);
 
-    const distForZ = (traySpanZ * 0.58) / Math.tan(vFovRad / 2);
-    const distForX = (traySpanX * 0.58) / Math.tan(hFovRad / 2);
-    const dist = Math.max(distForZ, distForX, 14.5);
+    if (isPortrait) {
+      // Rotate camera 90 deg around Y so the long tray axis (X: 12.4) runs vertically
+      // and the short tray axis (Z: 8.4) fills the phone's full width cleanly
+      const horizSpan = (ARENA_HALF_D + 1.05) * 2;
+      const vertSpan = (ARENA_HALF_W + 1.15) * 2;
 
-    this._baseCamPos.set(0, dist * 0.96, dist * 0.42);
+      const distForWidth = (horizSpan * 0.54) / Math.tan(hFovRad / 2);
+      // Account for top bar + bottom dock (~34% combined vertical UI height)
+      const distForHeight = (vertSpan * 0.72) / Math.tan(vFovRad / 2);
+      const dist = Math.max(distForWidth, distForHeight, 18.5);
+
+      // Shift lookAt slightly toward +X (screen-down) to balance space between top banner and bottom dock
+      const lookOffsetX = 0.95;
+      this._baseLookAt.set(lookOffsetX, -0.3, 0);
+      this._baseCamPos.set(lookOffsetX + dist * 0.24, dist * 0.97, 0);
+    } else {
+      const traySpanX = (ARENA_HALF_W + 1.15) * 2;
+      const traySpanZ = (ARENA_HALF_D + 1.15) * 2;
+
+      const distForZ = (traySpanZ * 0.62) / Math.tan(vFovRad / 2);
+      const distForX = (traySpanX * 0.58) / Math.tan(hFovRad / 2);
+      const dist = Math.max(distForZ, distForX, 14.5);
+
+      // Slight downward lookAt offset so tray sits cleanly between top bar and bottom dock
+      const lookOffsetZ = safeAspect < 1.25 ? 0.55 : 0.45;
+      this._baseLookAt.set(0, -0.35, lookOffsetZ);
+      this._baseCamPos.set(0, dist * 0.96, lookOffsetZ + dist * 0.4);
+    }
+
+    this.camera.up.set(0, 1, 0);
     this.camera.position.copy(this._baseCamPos);
-    this.camera.lookAt(0, -0.35, 0.3);
+    this.camera.lookAt(this._baseLookAt);
   }
 
   resize() {
@@ -470,7 +505,7 @@ export class DiceScene {
       const t = sh.elapsed / sh.duration;
       if (t >= 1) {
         this.camera.position.copy(this._baseCamPos);
-        this.camera.lookAt(0, -0.35, 0.3);
+        this.camera.lookAt(this._baseLookAt);
         this.cameraShake = null;
       } else {
         const amp = sh.intensity * (1 - t) * (1 - t);
@@ -479,7 +514,7 @@ export class DiceScene {
           this._baseCamPos.y + (Math.random() - 0.5) * amp,
           this._baseCamPos.z + (Math.random() - 0.5) * 2 * amp
         );
-        this.camera.lookAt(0, -0.35, 0.3);
+        this.camera.lookAt(this._baseLookAt);
       }
     }
   }

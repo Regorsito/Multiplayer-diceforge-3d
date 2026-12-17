@@ -349,7 +349,8 @@ html, body {
   backdrop-filter: blur(16px);
   box-shadow: 0 14px 40px rgba(0, 0, 0, 0.55);
   text-align: center;
-  pointer-events: none;
+  pointer-events: auto;
+  cursor: pointer;
   animation: popIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -1275,8 +1276,10 @@ input[type="text"]:focus {
   to { opacity: 1; transform: translateY(0); }
 }
 
-/* ==================== MOBILE RESPONSIVE ==================== */
-@media (max-width: 860px) {
+/* ==================== TABLET & MOBILE RESPONSIVE ==================== */
+
+/* Tablets & medium viewports: slide-over History drawer */
+@media (max-width: 960px) {
   .btn-label-desktop {
     display: none;
   }
@@ -1286,13 +1289,328 @@ input[type="text"]:focus {
     top: 0;
     right: 0;
     bottom: 0;
-    width: min(88vw, 320px);
-    box-shadow: -12px 0 36px rgba(0, 0, 0, 0.6);
+    width: min(88vw, 330px);
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    box-shadow: -12px 0 36px rgba(0, 0, 0, 0.65);
   }
 
   .history-panel.collapsed {
     margin-right: 0;
     transform: translateX(105%);
+    box-shadow: none;
+    pointer-events: none;
+    visibility: hidden;
+  }
+
+  .arena-hint {
+    display: none;
+  }
+
+  .icon-btn {
+    padding: 0 10px;
+  }
+}
+
+/* Portrait & small phones */
+@media (max-width: 640px) {
+  .top-bar {
+    top: max(10px, env(safe-area-inset-top, 10px));
+    left: 10px;
+    right: 10px;
+    gap: 6px;
+  }
+
+  .brand {
+    padding: 5px;
+    width: 38px;
+    height: 38px;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .brand > div {
+    display: none;
+  }
+
+  .brand-icon {
+    width: 24px;
+    height: 24px;
+  }
+
+  .room-pill {
+    flex: 1;
+    min-width: 0;
+    max-width: 210px;
+    justify-content: center;
+    padding: 7px 11px;
+    font-size: 12.5px;
+    height: 38px;
+    gap: 6px;
+  }
+
+  #room-pill-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .top-actions {
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .icon-btn {
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    position: relative;
+  }
+
+  #history-count-badge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    padding: 0 5px;
+    min-width: 17px;
+    height: 17px;
+    font-size: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .popover {
+    top: calc(max(10px, env(safe-area-inset-top, 10px)) + 46px);
+    left: 10px;
+    right: 10px;
+    width: auto;
+    max-width: 340px;
+    margin: 0 auto;
+  }
+
+  /* Compact, non-obstructive Result Banner on phones */
+  .result-banner {
+    top: calc(max(10px, env(safe-area-inset-top, 10px)) + 46px);
+    min-width: 240px;
+    max-width: calc(100% - 20px);
+    padding: 7px 14px 9px;
+    border-radius: 14px;
+  }
+
+  .result-meta {
+    font-size: 11.5px;
+    flex-wrap: nowrap;
+  }
+
+  #result-who {
+    white-space: nowrap;
+  }
+
+  .result-formula {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .result-total {
+    font-size: 30px;
+  }
+
+  .crit-tag {
+    font-size: 10px;
+    padding: 2px 7px;
+  }
+
+  .result-chips {
+    margin-top: 6px;
+    gap: 4px;
+    max-height: 56px;
+    overflow-y: auto;
+  }
+
+  .die-chip {
+    padding: 2px 6px;
+    font-size: 11px;
+  }
+
+  /* Clean 2-tier thumb-friendly bottom dock */
+  .control-dock {
+    width: calc(100% - 16px);
+    bottom: max(10px, env(safe-area-inset-bottom, 10px));
+    padding: 9px 10px 10px;
+    border-radius: 18px;
+    gap: 8px;
+  }
+
+  .dice-buttons {
+    gap: 5px;
+  }
+
+  .die-btn {
+    padding: 7px 2px 6px;
+    border-radius: 10px;
+    gap: 2px;
+  }
+
+  .die-btn svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  .die-btn-label {
+    font-size: 10.5px;
+  }
+
+  .die-count-badge {
+    top: -5px;
+    right: -4px;
+    min-width: 17px;
+    height: 17px;
+    font-size: 10px;
+    padding: 0 4px;
+  }
+
+  .die-minus-btn {
+    top: -5px;
+    left: -4px;
+    width: 17px;
+    height: 17px;
+    font-size: 12px;
+  }
+
+  .dock-bottom-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .dock-left-controls {
+    width: 100%;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .mode-toggle {
+    font-size: 11.5px;
+    gap: 6px;
+  }
+
+  .modifier-box {
+    padding: 2px 5px 2px 8px;
+  }
+
+  .mod-btn {
+    width: 22px;
+    height: 22px;
+    font-size: 14px;
+  }
+
+  .mod-value {
+    min-width: 22px;
+    font-size: 12px;
+  }
+
+  .ghost-btn {
+    padding: 5px 10px;
+    font-size: 11.5px;
+  }
+
+  .roll-btn {
+    width: 100%;
+    min-width: 0;
+    padding: 11px 16px;
+    border-radius: 12px;
+  }
+
+  .toast-container {
+    bottom: 205px;
+    left: 12px;
+    right: 12px;
+    align-items: center;
+  }
+
+  .modal-card {
+    border-radius: 16px;
+  }
+
+  .modal-header {
+    padding: 14px 16px 12px;
+  }
+
+  .modal-body {
+    padding: 14px 16px 18px;
+  }
+}
+
+/* Very narrow phones (e.g. 320px-375px width) */
+@media (max-width: 380px) {
+  .room-code-card {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .conn-status-line {
+    justify-content: center;
+  }
+
+  .code-big {
+    font-size: 26px;
+  }
+
+  .share-actions {
+    grid-template-columns: 1fr;
+  }
+
+  .die-btn svg {
+    width: 19px;
+    height: 19px;
+  }
+
+  .die-btn-label {
+    font-size: 10px;
+  }
+}
+
+/* Mobile landscape (short screen height like 844x390) */
+@media (max-height: 520px) and (orientation: landscape) {
+  .top-bar {
+    top: 6px;
+    left: max(10px, env(safe-area-inset-left, 10px));
+    right: max(10px, env(safe-area-inset-right, 10px));
+  }
+
+  .brand, .room-pill, .icon-btn {
+    height: 34px;
+  }
+
+  .brand {
+    padding: 4px 10px 4px 7px;
+  }
+
+  .brand-title {
+    font-size: 13px;
+  }
+
+  .room-pill {
+    padding: 5px 12px;
+    font-size: 12px;
+  }
+
+  .result-banner {
+    top: 46px;
+    padding: 6px 14px;
+    min-width: 180px;
+  }
+
+  .result-total {
+    font-size: 24px;
+  }
+
+  .result-chips {
+    margin-top: 4px;
+    max-height: 34px;
+    overflow-y: auto;
   }
 
   .arena-hint {
@@ -1300,10 +1618,18 @@ input[type="text"]:focus {
   }
 
   .control-dock {
-    width: calc(100% - 16px);
-    bottom: 10px;
-    padding: 10px;
-    border-radius: 18px;
+    bottom: 6px;
+    width: min(96%, 680px);
+    padding: 6px 10px;
+    border-radius: 14px;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .dock-top-row {
+    flex: 1;
+    min-width: 0;
   }
 
   .dice-buttons {
@@ -1311,29 +1637,53 @@ input[type="text"]:focus {
   }
 
   .die-btn {
-    padding: 6px 2px;
+    padding: 4px 2px;
+    border-radius: 8px;
+    gap: 1px;
   }
 
   .die-btn svg {
-    width: 23px;
-    height: 23px;
+    width: 18px;
+    height: 18px;
   }
 
   .die-btn-label {
-    font-size: 11px;
+    font-size: 10px;
+  }
+
+  .dock-bottom-row {
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 0;
+    gap: 6px;
+  }
+
+  .dock-left-controls {
+    width: auto;
+    gap: 6px;
+  }
+
+  .mode-toggle .toggle-label,
+  .mod-label {
+    display: none;
   }
 
   .roll-btn {
-    min-width: 122px;
-    padding: 10px 14px;
-  }
-
-  .brand-title {
-    font-size: 13.5px;
-  }
-
-  .room-pill {
+    width: auto;
+    min-width: 108px;
     padding: 8px 12px;
-    font-size: 12.5px;
+    border-radius: 10px;
+  }
+
+  .roll-btn-label {
+    font-size: 13px;
+  }
+
+  .roll-btn-sub {
+    font-size: 11px;
+  }
+
+  .toast-container {
+    bottom: 66px;
   }
 }

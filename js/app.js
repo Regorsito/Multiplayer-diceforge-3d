@@ -98,8 +98,8 @@ const modalPeersList = document.getElementById('modal-peers-list');
 const leaveRoomBtn = document.getElementById('leave-room-btn');
 const toastContainer = document.getElementById('toast-container');
 
-// Start collapsed on narrow screens so the 3D tray gets full viewport
-if (window.innerWidth <= 860) {
+// Start collapsed on tablet/mobile screens so the 3D tray gets full viewport
+if (window.innerWidth <= 960) {
   historyPanel.classList.add('collapsed');
 }
 
@@ -717,12 +717,14 @@ canvasContainer.addEventListener('pointerup', (e) => {
   dragState = null;
 
   if (dist >= 28) {
-    // Map screen drag vector into 3D tabletop throw velocity
-    const speedScale = Math.min(24, Math.max(12, (dist / dt) * 0.022));
-    triggerLocalRoll(null, {
-      vx: (dx / dist) * speedScale,
-      vz: (dy / dist) * speedScale,
-    });
+    // Map screen drag vector into 3D tabletop throw velocity (respecting 90-deg portrait camera)
+    const speedScale = Math.min(22, Math.max(11, (dist / dt) * 0.022));
+    const ndx = dx / dist;
+    const ndy = dy / dist;
+    const throwVec = diceScene.isPortraitCamera
+      ? { vx: ndy * speedScale, vz: -ndx * speedScale }
+      : { vx: ndx * speedScale, vz: ndy * speedScale };
+    triggerLocalRoll(null, throwVec);
   }
 });
 
@@ -754,6 +756,11 @@ modMinusBtn.addEventListener('click', () => {
 modPlusBtn.addEventListener('click', () => {
   state.modifier = Math.min(99, state.modifier + 1);
   renderDiceButtons();
+});
+
+// Tap Result Banner to dismiss it if desired (handy on smaller mobile screens)
+resultBanner.addEventListener('click', () => {
+  resultBanner.classList.add('hidden');
 });
 
 // Keyboard shortcut: Space to roll
@@ -896,6 +903,13 @@ renderHistory();
 setInterval(() => {
   if (state.history.length > 0) renderHistory();
 }, 30000);
+
+// Auto-collapse history sidebar cleanly when resizing down into tablet/phone widths
+window.addEventListener('resize', () => {
+  if (window.innerWidth <= 900 && !historyPanel.classList.contains('collapsed')) {
+    historyPanel.classList.add('collapsed');
+  }
+});
 
 // Auto-join if opened with ?room=XXXXXX in URL
 const urlParams = new URLSearchParams(window.location.search);
