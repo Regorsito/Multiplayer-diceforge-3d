@@ -26,6 +26,7 @@ const state = {
   lastPool: { d20: 1 },
   modifier: 0,
   instantMode: false,
+  secretRoll: false,
   history: [], // newest first, capped at 40
   unreadHistory: 0,
   isRolling: false,
@@ -40,9 +41,11 @@ const fxVignette = document.getElementById('fx-vignette');
 
 const diceButtonsEl = document.getElementById('dice-buttons');
 const rollBtn = document.getElementById('roll-btn');
+const rollBtnLabel = document.getElementById('roll-btn-label');
 const rollBtnSub = document.getElementById('roll-btn-sub');
 const clearPoolBtn = document.getElementById('clear-pool-btn');
 const instantModeChk = document.getElementById('instant-mode-chk');
+const secretRollChk = document.getElementById('secret-roll-chk');
 const modMinusBtn = document.getElementById('mod-minus');
 const modPlusBtn = document.getElementById('mod-plus');
 const modValueEl = document.getElementById('mod-value');
@@ -52,6 +55,7 @@ const resultBanner = document.getElementById('result-banner');
 const resultPlayerDot = document.getElementById('result-player-dot');
 const resultWho = document.getElementById('result-who');
 const resultFormula = document.getElementById('result-formula');
+const resultSecretBadge = document.getElementById('result-secret-badge');
 const resultTotal = document.getElementById('result-total');
 const resultCritTag = document.getElementById('result-crit-tag');
 const resultChips = document.getElementById('result-chips');
@@ -114,12 +118,15 @@ const network = new RoomNetwork({
   onRollReceived: (roll) => handleIncomingRoll(roll),
   onHistorySync: (syncedHistory) => handleHistorySync(syncedHistory),
   getHistoryForSync: () =>
-    state.history.slice(0, 15).map((r, idx) => ({
-      ...r,
-      // Only include final resting frame for the most recent roll to keep sync compact
-      frames: idx === 0 && r.frames?.length ? [r.frames[r.frames.length - 1]] : [],
-      impacts: [],
-    })),
+    state.history
+      .filter((r) => !r.isSecret)
+      .slice(0, 15)
+      .map((r, idx) => ({
+        ...r,
+        // Only include final resting frame for the most recent public roll to keep sync compact
+        frames: idx === 0 && r.frames?.length ? [r.frames[r.frames.length - 1]] : [],
+        impacts: [],
+      })),
 });
 network.setProfile(state.playerName, state.theme);
 
@@ -317,12 +324,15 @@ function triggerLocalRoll(customEntries = null, throwVector = null) {
     senderName: state.playerName,
     theme: state.theme,
     formula: formatFormula(entries, state.modifier),
+    isSecret: state.secretRoll,
     timestamp: Date.now(),
     ...sim,
   };
 
-  // Broadcast live to all connected devices in the room
-  network.broadcastRoll(rollPayload);
+  // Broadcast live to connected devices UNLESS Secret Roll (DM mode) is enabled
+  if (!state.secretRoll) {
+    network.broadcastRoll(rollPayload);
+  }
 
   // Play locally
   executeRollPlayback(rollPayload, { isLocal: true, addToHistory: true });
@@ -404,9 +414,13 @@ function showResultBanner(roll, isLocal) {
   const hasD20Fumble = roll.results?.some((r) => r.type === 'd20' && r.value === 1);
   const hasOtherCrit = !hasD20Crit && roll.results?.some((r) => r.isCrit);
 
-  resultBanner.classList.remove('hidden', 'crit', 'fumble');
+  resultBanner.classList.remove('hidden', 'crit', 'fumble', 'secret-only');
   resultCritTag.classList.add('hidden');
   resultCritTag.classList.remove('fumble');
+  resultSecretBadge.classList.toggle('hidden', !roll.isSecret);
+  if (roll.isSecret) {
+    resultBanner.classList.add('secret-only');
+  }
 
   if (hasD20Crit) {
     resultBanner.classList.add('crit');
@@ -496,7 +510,7 @@ function renderHistory() {
     const isMe = r.senderId === network.clientId;
 
     const card = document.createElement('div');
-    card.className = `history-item${hasCrit ? ' crit' : ''}`;
+    card.className = `history-item${hasCrit ? ' crit' : ''}${r.isSecret ? ' secret' : ''}`;
 
     const chipsHtml = (r.results || [])
       .map(
@@ -515,6 +529,7 @@ function renderHistory() {
         <div class="history-who">
           <span class="player-mini-dot" style="background:${theme.swatch};border-color:${theme.accent}"></span>
           <span class="history-who-name">${escapeHtml(r.senderName || 'Player')}${isMe ? ' (You)' : ''}</span>
+          ${r.isSecret ? '<span class="secret-pill">Secret</span>' : ''}
         </div>
         <span class="history-time">${formatRelativeTime(r.timestamp || Date.now())}</span>
       </div>
@@ -746,6 +761,18 @@ instantModeChk.addEventListener('change', () => {
   state.instantMode = instantModeChk.checked;
   renderDiceButtons();
   showToast(state.instantMode ? '1-Tap Roll enabled' : 'Dice Pool mode enabled');
+});
+
+secretRollChk.addEventListener('change', () => {
+  state.secretRoll = secretRollChk.checked;
+  rollBtn.classList.toggle('secret-active', state.secretRoll);
+  rollBtnLabel.textContent = state.secretRoll ? 'SECRET ROLL' : 'ROLL';
+  soundEngine.playTick(state.secretRoll ? 0.78 : 1.12);
+  showToast(
+    state.secretRoll
+      ? 'Secret Roll ON — only you can see your rolls'
+      : 'Public Roll ON — shared with everyone in room'
+  );
 });
 
 modMinusBtn.addEventListener('click', () => {

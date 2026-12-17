@@ -78,6 +78,7 @@
           <span id="result-player-dot" class="player-mini-dot"></span>
           <span id="result-who">You rolled</span>
           <span id="result-formula" class="result-formula">1d20</span>
+          <span id="result-secret-badge" class="secret-pill hidden">Secret</span>
         </div>
         <div class="result-main">
           <div id="result-total" class="result-total">20</div>
@@ -105,7 +106,13 @@
             <label class="mode-toggle" title="Throw immediately on a single click">
               <input type="checkbox" id="instant-mode-chk" />
               <span class="toggle-track"><span class="toggle-thumb"></span></span>
-              <span class="toggle-label">1-Tap Roll</span>
+              <span class="toggle-label">1-Tap</span>
+            </label>
+
+            <label class="mode-toggle secret-toggle" title="Private DM roll — only visible on your device, hidden from everyone else in the room">
+              <input type="checkbox" id="secret-roll-chk" />
+              <span class="toggle-track"><span class="toggle-thumb"></span></span>
+              <span class="toggle-label">Secret</span>
             </label>
 
             <div class="modifier-box" title="Add or subtract a bonus modifier to the total">
@@ -119,7 +126,7 @@
           </div>
 
           <button id="roll-btn" class="roll-btn" type="button">
-            <span class="roll-btn-label">ROLL</span>
+            <span id="roll-btn-label" class="roll-btn-label">ROLL</span>
             <span id="roll-btn-sub" class="roll-btn-sub">1d20</span>
           </button>
         </div>
@@ -164,7 +171,10 @@
     <div id="room-modal-backdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="room-modal-title">
       <div class="modal-card">
         <div class="modal-header">
-          <h3 id="room-modal-title">Live Multi-Device Room</h3>
+          <div class="modal-title-group">
+            <h3 id="room-modal-title">Live Multi-Device Room</h3>
+            <p class="modal-subtitle">Roll 3D dice together across phones, tablets, and computers</p>
+          </div>
           <button id="close-modal-btn" class="icon-btn small" type="button" aria-label="Close">✕</button>
         </div>
 
@@ -172,13 +182,13 @@
           <!-- Player Identity -->
           <div class="field-group">
             <label for="player-name-input">Your Display Name</label>
-            <input id="player-name-input" type="text" maxlength="20" placeholder="e.g. Alex" />
+            <input id="player-name-input" type="text" maxlength="20" placeholder="e.g. Dungeon Master or Alex" />
           </div>
 
           <!-- Not in a room view -->
-          <div id="modal-disconnected-view">
+          <div id="modal-disconnected-view" class="modal-section-stack">
             <p class="modal-desc">
-              Create a shared room or enter a room code so every connected phone, tablet, or computer watches the exact same 3D dice throws and results live over the internet.
+              Create a shared room or enter a room code so every connected device watches the exact same 3D dice throws live over the internet. Turn on <strong>Secret</strong> in the bottom bar anytime for private DM rolls.
             </p>
 
             <button id="create-room-btn" class="primary-wide-btn" type="button">
@@ -189,15 +199,15 @@
 
             <div class="join-row">
               <input id="join-code-input" type="text" maxlength="12" placeholder="ROOM CODE (e.g. K7M3P9)" autocomplete="off" />
-              <button id="join-room-btn" class="secondary-btn" type="button">Join</button>
+              <button id="join-room-btn" class="secondary-btn" type="button">Join Room</button>
             </div>
           </div>
 
           <!-- Connected to a room view -->
-          <div id="modal-connected-view" class="hidden">
+          <div id="modal-connected-view" class="modal-section-stack hidden">
             <div class="room-code-card">
               <div class="room-code-info">
-                <span class="code-label">ROOM CODE</span>
+                <span class="code-label">SHAREABLE ROOM CODE</span>
                 <div id="active-room-code" class="code-big">------</div>
                 <div id="modal-conn-status" class="conn-status-line">
                   <span class="status-dot connecting"></span>
@@ -213,11 +223,11 @@
             </div>
 
             <div id="localhost-tip" class="info-banner hidden">
-              <strong>Testing on this computer:</strong> Open the copied link in a second browser tab to see live sync right now! To open it on a phone over the internet, host this folder on any free static host (like Netlify Drop or Cloudflare Pages) and share that link or QR code.
+              <strong>Testing locally:</strong> Open the copied link in a second browser tab to see live sync right now, or use your GitHub Pages link to connect phones over the internet.
             </div>
 
             <div class="modal-peers-wrap">
-              <span class="section-label">Devices in this Room</span>
+              <span class="section-label">Connected Devices</span>
               <div id="modal-peers-list" class="players-list"></div>
             </div>
 
