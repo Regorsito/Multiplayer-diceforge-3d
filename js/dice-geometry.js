@@ -4,87 +4,214 @@ import * as CANNON from '../vendor/cannon-es.js';
 export const DICE_THEMES = {
   obsidian: {
     id: 'obsidian',
-    name: 'Obsidian Gold',
-    swatch: '#1c1f26',
+    name: 'Obsidian & Gold',
+    category: 'Glossy Resin',
+    swatch: 'radial-gradient(circle at 32% 30%, #3a404e, #12151c 72%)',
     accent: '#f0c45c',
-    bodyColor: '#1a1d24',
-    edgeColor: '#3a3f4d',
-    bevelLight: 'rgba(255, 224, 150, 0.22)',
-    bevelDark: 'rgba(0, 0, 0, 0.55)',
-    textColor: '#f5cc66',
-    textGlow: 'rgba(245, 204, 102, 0.35)',
-    roughness: 0.28,
-    metalness: 0.25,
-  },
-  ruby: {
-    id: 'ruby',
-    name: 'Crimson Ruby',
-    swatch: '#9b1c2e',
-    accent: '#fff1d6',
-    bodyColor: '#8d182b',
-    edgeColor: '#c43248',
-    bevelLight: 'rgba(255, 195, 205, 0.28)',
-    bevelDark: 'rgba(50, 4, 12, 0.5)',
-    textColor: '#fff4dc',
-    textGlow: 'rgba(255, 230, 180, 0.3)',
-    roughness: 0.2,
-    metalness: 0.15,
+    materialType: 'resin',
+    bodyColor: '#12151c',
+    bodyMid: '#1e2330',
+    swirlColor: 'rgba(218, 178, 92, 0.14)',
+    edgeColor: '#2a303e',
+    bevelColor: '#1d222d',
+    bevelMetalness: 0.35,
+    bevelRoughness: 0.18,
+    textColor: '#ffe082',
+    textColorDeep: '#ecc154',
+    grooveShadow: 'rgba(4, 5, 8, 0.72)',
+    inkMetalness: 0.42,
+    inkRoughness: 0.28,
+    inkEmissive: 0.14,
+    roughness: 0.24,
+    metalness: 0.14,
+    clearcoat: 0.62,
+    clearcoatRoughness: 0.18,
+    envMapIntensity: 1.38,
   },
   sapphire: {
     id: 'sapphire',
-    name: 'Royal Sapphire',
-    swatch: '#1b4788',
-    accent: '#e2f1ff',
-    bodyColor: '#183f7d',
-    edgeColor: '#3b6fc2',
-    bevelLight: 'rgba(180, 220, 255, 0.28)',
-    bevelDark: 'rgba(6, 18, 46, 0.5)',
-    textColor: '#eaf4ff',
-    textGlow: 'rgba(160, 215, 255, 0.35)',
+    name: 'Midnight Sapphire',
+    category: 'Glossy Resin',
+    swatch: 'radial-gradient(circle at 32% 30%, #356bc4, #0f2550 75%)',
+    accent: '#e6f2ff',
+    materialType: 'resin',
+    bodyColor: '#0e244f',
+    bodyMid: '#1b3f82',
+    swirlColor: 'rgba(130, 195, 255, 0.22)',
+    edgeColor: '#2d5fb0',
+    bevelColor: '#1a3b75',
+    bevelMetalness: 0.28,
+    bevelRoughness: 0.16,
+    textColor: '#f4f9ff',
+    textColorDeep: '#d4e6fc',
+    grooveShadow: 'rgba(4, 10, 26, 0.74)',
+    inkMetalness: 0.36,
+    inkRoughness: 0.26,
+    inkEmissive: 0.14,
     roughness: 0.22,
-    metalness: 0.18,
+    metalness: 0.14,
+    clearcoat: 0.65,
+    clearcoatRoughness: 0.17,
+    envMapIntensity: 1.42,
+  },
+  burnished_gold: {
+    id: 'burnished_gold',
+    name: 'Burnished Gold',
+    category: 'Forged Metal',
+    swatch: 'radial-gradient(circle at 30% 28%, #ffe59c, #b58024 72%)',
+    accent: '#1c1509',
+    materialType: 'metal',
+    bodyColor: '#b9862c',
+    bodyMid: '#ddb053',
+    swirlColor: 'rgba(255, 240, 185, 0.28)',
+    edgeColor: '#e8c46f',
+    bevelColor: '#d9ab4c',
+    bevelMetalness: 0.92,
+    bevelRoughness: 0.22,
+    textColor: '#160f05',
+    textColorDeep: '#090602',
+    grooveShadow: 'rgba(26, 15, 3, 0.5)',
+    inkMetalness: 0.06,
+    inkRoughness: 0.58,
+    inkEmissive: 0,
+    roughness: 0.27,
+    metalness: 0.92,
+    clearcoat: 0.22,
+    clearcoatRoughness: 0.22,
+    envMapIntensity: 1.65,
+  },
+  forged_iron: {
+    id: 'forged_iron',
+    name: 'Iron & Copper',
+    category: 'Forged Metal',
+    swatch: 'radial-gradient(circle at 32% 30%, #68707d, #262a32 72%)',
+    accent: '#e89563',
+    materialType: 'metal',
+    bodyColor: '#2c313a',
+    bodyMid: '#484f5c',
+    swirlColor: 'rgba(200, 215, 235, 0.14)',
+    edgeColor: '#697282',
+    bevelColor: '#555d6b',
+    bevelMetalness: 0.9,
+    bevelRoughness: 0.26,
+    textColor: '#ffba8a',
+    textColorDeep: '#e68c55',
+    grooveShadow: 'rgba(8, 10, 14, 0.78)',
+    inkMetalness: 0.44,
+    inkRoughness: 0.28,
+    inkEmissive: 0.14,
+    roughness: 0.3,
+    metalness: 0.88,
+    clearcoat: 0.18,
+    clearcoatRoughness: 0.26,
+    envMapIntensity: 1.6,
+  },
+  ruby: {
+    id: 'ruby',
+    name: 'Ruby Crystal',
+    category: 'Gemstone',
+    swatch: 'radial-gradient(circle at 32% 28%, #e83553, #6d0d1f 75%)',
+    accent: '#fff2d8',
+    materialType: 'gemstone',
+    bodyColor: '#6e0d1e',
+    bodyMid: '#b91b38',
+    swirlColor: 'rgba(255, 130, 150, 0.36)',
+    edgeColor: '#e3425f',
+    bevelColor: '#a61832',
+    bevelMetalness: 0.12,
+    bevelRoughness: 0.08,
+    textColor: '#fff6e4',
+    textColorDeep: '#ebd6b0',
+    grooveShadow: 'rgba(42, 3, 10, 0.78)',
+    inkMetalness: 0.32,
+    inkRoughness: 0.28,
+    inkEmissive: 0.15,
+    roughness: 0.16,
+    metalness: 0.08,
+    clearcoat: 0.74,
+    clearcoatRoughness: 0.13,
+    opacity: 0.93,
+    envMapIntensity: 1.55,
   },
   emerald: {
     id: 'emerald',
-    name: 'Emerald Forest',
-    swatch: '#136148',
-    accent: '#f3d991',
-    bodyColor: '#115841',
-    edgeColor: '#288868',
-    bevelLight: 'rgba(180, 255, 220, 0.25)',
-    bevelDark: 'rgba(4, 28, 20, 0.52)',
-    textColor: '#f5dc97',
-    textGlow: 'rgba(245, 220, 151, 0.3)',
-    roughness: 0.24,
-    metalness: 0.16,
-  },
-  ivory: {
-    id: 'ivory',
-    name: 'Ivory Classic',
-    swatch: '#ece4d0',
-    accent: '#231f20',
-    bodyColor: '#ebe2cc',
-    edgeColor: '#c7baa0',
-    bevelLight: 'rgba(255, 255, 255, 0.55)',
-    bevelDark: 'rgba(110, 96, 74, 0.35)',
-    textColor: '#1e1b18',
-    textGlow: 'rgba(0, 0, 0, 0.1)',
-    roughness: 0.32,
-    metalness: 0.05,
+    name: 'Emerald Quartz',
+    category: 'Gemstone',
+    swatch: 'radial-gradient(circle at 32% 28%, #28b57d, #0a4530 75%)',
+    accent: '#f7db8e',
+    materialType: 'gemstone',
+    bodyColor: '#0b4430',
+    bodyMid: '#157d58',
+    swirlColor: 'rgba(120, 255, 198, 0.32)',
+    edgeColor: '#30b583',
+    bevelColor: '#126b4b',
+    bevelMetalness: 0.12,
+    bevelRoughness: 0.09,
+    textColor: '#ffe79e',
+    textColorDeep: '#e8c464',
+    grooveShadow: 'rgba(3, 22, 15, 0.78)',
+    inkMetalness: 0.38,
+    inkRoughness: 0.28,
+    inkEmissive: 0.15,
+    roughness: 0.16,
+    metalness: 0.08,
+    clearcoat: 0.74,
+    clearcoatRoughness: 0.13,
+    opacity: 0.93,
+    envMapIntensity: 1.55,
   },
   amethyst: {
     id: 'amethyst',
-    name: 'Arcane Amethyst',
-    swatch: '#5b2a86',
-    accent: '#f4dcff',
-    bodyColor: '#54247d',
-    edgeColor: '#8648ba',
-    bevelLight: 'rgba(235, 195, 255, 0.28)',
-    bevelDark: 'rgba(26, 8, 44, 0.52)',
-    textColor: '#f7e4ff',
-    textGlow: 'rgba(220, 165, 255, 0.4)',
-    roughness: 0.2,
-    metalness: 0.2,
+    name: 'Amethyst Jewel',
+    category: 'Gemstone',
+    swatch: 'radial-gradient(circle at 32% 28%, #a657e0, #3e1463 75%)',
+    accent: '#f5e6ff',
+    materialType: 'gemstone',
+    bodyColor: '#3c1461',
+    bodyMid: '#6f2ca8',
+    swirlColor: 'rgba(220, 165, 255, 0.36)',
+    edgeColor: '#a45ce0',
+    bevelColor: '#5f2591',
+    bevelMetalness: 0.14,
+    bevelRoughness: 0.09,
+    textColor: '#fbf4ff',
+    textColorDeep: '#e1cef7',
+    grooveShadow: 'rgba(22, 5, 38, 0.78)',
+    inkMetalness: 0.34,
+    inkRoughness: 0.26,
+    inkEmissive: 0.15,
+    roughness: 0.16,
+    metalness: 0.1,
+    clearcoat: 0.74,
+    clearcoatRoughness: 0.13,
+    opacity: 0.93,
+    envMapIntensity: 1.55,
+  },
+  ivory: {
+    id: 'ivory',
+    name: 'Ivory Pearl Marble',
+    category: 'Swirled Marble',
+    swatch: 'radial-gradient(circle at 32% 28%, #fffbf2, #cfc2a7 75%)',
+    accent: '#3c2a14',
+    materialType: 'marble',
+    bodyColor: '#ebe2cf',
+    bodyMid: '#f7f1e3',
+    swirlColor: 'rgba(176, 142, 86, 0.34)',
+    edgeColor: '#d9ccb0',
+    bevelColor: '#e2d7bf',
+    bevelMetalness: 0.06,
+    bevelRoughness: 0.16,
+    textColor: '#22160a',
+    textColorDeep: '#120b04',
+    grooveShadow: 'rgba(55, 38, 20, 0.42)',
+    inkMetalness: 0.18,
+    inkRoughness: 0.44,
+    inkEmissive: 0,
+    roughness: 0.22,
+    metalness: 0.04,
+    clearcoat: 0.72,
+    clearcoatRoughness: 0.14,
+    envMapIntensity: 1.25,
   },
 };
 
@@ -105,16 +232,11 @@ function vec(x, y, z) {
   return new THREE.Vector3(x, y, z);
 }
 
-/**
- * Given a face normal and vertex indices, returns the indices ordered
- * strictly counter-clockwise when viewed from outside the polyhedron.
- */
 function orderFaceCCW(vertices, indices, normal) {
   const center = new THREE.Vector3();
   for (const idx of indices) center.add(vertices[idx]);
   center.divideScalar(indices.length);
 
-  // Choose stable tangent basis (tx, ty) with tx x ty = normal
   const ref = Math.abs(normal.y) < 0.9 ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(1, 0, 0);
   const tx = new THREE.Vector3().crossVectors(ref, normal).normalize();
   const ty = new THREE.Vector3().crossVectors(normal, tx).normalize();
@@ -128,9 +250,6 @@ function orderFaceCCW(vertices, indices, normal) {
   });
 }
 
-/**
- * Assign balanced opposite-face numbers (opposite faces sum to N+1).
- */
 function assignOppositeNumbers(faces) {
   const n = faces.length;
   const used = new Array(n).fill(false);
@@ -155,7 +274,6 @@ function assignOppositeNumbers(faces) {
     }
   }
 
-  // Spread high/low numbers nicely around the die
   pairs.forEach(([a, b], idx) => {
     const valA = idx + 1;
     const valB = n + 1 - valA;
@@ -212,6 +330,7 @@ function buildD4Spec() {
     vertexValues,
     faces,
     isVertexRead: true,
+    bevelInset: 0.095,
     radius,
   };
 }
@@ -259,6 +378,7 @@ function buildD6Spec() {
     vertices,
     faces,
     isVertexRead: false,
+    bevelInset: 0.115,
     radius: half * Math.sqrt(3),
   };
 }
@@ -308,6 +428,7 @@ function buildD8Spec() {
     vertices,
     faces,
     isVertexRead: false,
+    bevelInset: 0.095,
     radius,
   };
 }
@@ -319,33 +440,28 @@ function buildD10Spec(variant = 'd10') {
   const h = H * ((1 - cos36) / (1 + cos36));
 
   const vertices = [
-    vec(0, H, 0), // 0: North pole
-    vec(0, -H, 0), // 1: South pole
+    vec(0, H, 0),
+    vec(0, -H, 0),
   ];
 
-  // 2..6: Upper ring
   for (let k = 0; k < 5; k++) {
     const a = (2 * Math.PI * k) / 5;
     vertices.push(vec(Math.cos(a), h, Math.sin(a)));
   }
-  // 7..11: Lower ring
   for (let k = 0; k < 5; k++) {
     const a = (2 * Math.PI * k) / 5 + Math.PI / 5;
     vertices.push(vec(Math.cos(a), -h, Math.sin(a)));
   }
 
-  // Uniform scale
   vertices.forEach((v) => v.multiplyScalar(radius));
 
   const rawFaces = [];
-  // Upper 5 kites (pole index 0)
   for (let k = 0; k < 5; k++) {
     const u0 = 2 + k;
     const u1 = 2 + ((k + 1) % 5);
     const l0 = 7 + k;
     rawFaces.push({ idxs: [0, u0, l0, u1], poleIdx: 0, half: 'upper', k });
   }
-  // Lower 5 kites (pole index 1)
   for (let k = 0; k < 5; k++) {
     const l0 = 7 + k;
     const l1 = 7 + ((k + 1) % 5);
@@ -353,23 +469,20 @@ function buildD10Spec(variant = 'd10') {
     rawFaces.push({ idxs: [1, l0, u1, l1], poleIdx: 1, half: 'lower', k });
   }
 
-  // Standard tabletop d10 numbering: odd on upper half, even on lower half
   const upperOrder = [1, 7, 3, 9, 5];
-  const lowerOrder = [6, 2, 8, 4, 10]; // 10 -> '0' on d100_ones, '00' on d100_tens
+  const lowerOrder = [6, 2, 8, 4, 10];
 
   const faces = rawFaces.map((rf) => {
     const center = new THREE.Vector3();
     rf.idxs.forEach((i) => center.add(vertices[i]));
     center.divideScalar(4);
 
-    // Compute exact planar normal from pole + two adjacent vertices
     const pPole = vertices[rf.idxs[0]];
     const e1 = new THREE.Vector3().subVectors(vertices[rf.idxs[1]], pPole);
     const e2 = new THREE.Vector3().subVectors(vertices[rf.idxs[3]], pPole);
     const normal = new THREE.Vector3().crossVectors(e1, e2).normalize();
     if (normal.dot(center) < 0) normal.negate();
 
-    // Order CCW, then rotate array so poleIdx is first (for upright kite UV!)
     const ccw = orderFaceCCW(vertices, rf.idxs, normal);
     const polePos = ccw.indexOf(rf.poleIdx);
     const rotated = [];
@@ -405,6 +518,7 @@ function buildD10Spec(variant = 'd10') {
     faces,
     isVertexRead: false,
     isKite: true,
+    bevelInset: 0.085,
     radius,
   };
 }
@@ -430,13 +544,12 @@ function buildD12Spec() {
   const normFactor = radius / raw[0].length();
   const vertices = raw.map((v) => v.multiplyScalar(normFactor));
 
-  // 12 face normals = dual icosahedron vertices aligned with dodecahedron axes
   const normals = [];
   for (const a of [-1, 1]) {
     for (const b of [-PHI, PHI]) {
-      normals.push(vec(0, b, a).normalize()); // (0, ±φ, ±1)
-      normals.push(vec(a, 0, b).normalize()); // (±1, 0, ±φ)
-      normals.push(vec(b, a, 0).normalize()); // (±φ, ±1, 0)
+      normals.push(vec(0, b, a).normalize());
+      normals.push(vec(a, 0, b).normalize());
+      normals.push(vec(b, a, 0).normalize());
     }
   }
 
@@ -464,6 +577,7 @@ function buildD12Spec() {
     vertices,
     faces,
     isVertexRead: false,
+    bevelInset: 0.095,
     radius,
   };
 }
@@ -481,7 +595,6 @@ function buildD20Spec() {
   const normFactor = radius / raw[0].length();
   const vertices = raw.map((v) => v.multiplyScalar(normFactor));
 
-  // 20 face normals = dual dodecahedron vertices aligned with icosahedron axes
   const normals = [];
   for (const x of [-1, 1]) {
     for (const y of [-1, 1]) {
@@ -492,9 +605,9 @@ function buildD20Spec() {
   }
   for (const a of [-INV_PHI, INV_PHI]) {
     for (const b of [-PHI, PHI]) {
-      normals.push(vec(0, b, a).normalize()); // (0, ±φ, ±1/φ)
-      normals.push(vec(b, a, 0).normalize()); // (±φ, ±1/φ, 0)
-      normals.push(vec(a, 0, b).normalize()); // (±1/φ, 0, ±φ)
+      normals.push(vec(0, b, a).normalize());
+      normals.push(vec(b, a, 0).normalize());
+      normals.push(vec(a, 0, b).normalize());
     }
   }
 
@@ -522,6 +635,7 @@ function buildD20Spec() {
     vertices,
     faces,
     isVertexRead: false,
+    bevelInset: 0.09,
     radius,
   };
 }
@@ -563,27 +677,20 @@ export function getDieSpec(type) {
   return spec;
 }
 
-/**
- * Compute consistent local 2D axes (tx, ty) for a face so textures & UVs align.
- * Looking from outside along -normal: tx points RIGHT, ty points UP.
- */
 function getFaceTangentFrame(spec, face) {
   const n = face.normal;
   let ty;
   if (spec.isKite) {
-    // Point UP toward the pole vertex (indices[0])
     const pPole = spec.vertices[face.indices[0]];
     ty = new THREE.Vector3().subVectors(pPole, face.center);
     ty.addScaledVector(n, -ty.dot(n)).normalize();
   } else if (face.indices.length === 4) {
-    // Square: align edge 0->1 horizontally
     const p0 = spec.vertices[face.indices[0]];
     const p1 = spec.vertices[face.indices[1]];
     const tx = new THREE.Vector3().subVectors(p1, p0).normalize();
     ty = new THREE.Vector3().crossVectors(n, tx).normalize();
     return { tx, ty };
   } else {
-    // Triangle / Pentagon: point UP toward vertex 0
     const p0 = spec.vertices[face.indices[0]];
     ty = new THREE.Vector3().subVectors(p0, face.center);
     ty.addScaledVector(n, -ty.dot(n)).normalize();
@@ -604,21 +711,50 @@ const GEOM_CACHE = new Map();
 const MAT_CACHE = new Map();
 const SHAPE_CACHE = new Map();
 
+export function clearDieMaterialCache() {
+  for (const mats of MAT_CACHE.values()) {
+    for (const m of mats) {
+      if (m.map) m.map.dispose();
+      if (m.normalMap) m.normalMap.dispose();
+      if (m.roughnessMap) m.roughnessMap.dispose();
+      if (m.metalnessMap) m.metalnessMap.dispose();
+      if (m.clearcoatMap) m.clearcoatMap.dispose();
+      if (m.emissiveMap) m.emissiveMap.dispose();
+      m.dispose();
+    }
+  }
+  MAT_CACHE.clear();
+}
+
 function buildBufferGeometry(spec) {
   if (GEOM_CACHE.has(spec.type)) return GEOM_CACHE.get(spec.type);
 
   const { cols, rows } = getAtlasGrid(spec.faces.length);
+  const inset = spec.bevelInset ?? 0.095;
+
   const positions = [];
   const normals = [];
   const uvs = [];
+
+  const insetMap = new Map();
+  const faceInsetPts = spec.faces.map((face, fi) => {
+    return face.indices.map((vi) => {
+      const p = spec.vertices[vi].clone().lerp(face.center, inset);
+      insetMap.set(`${fi}:${vi}`, p);
+      return p;
+    });
+  });
+
+  const group0Start = 0;
 
   spec.faces.forEach((face, fi) => {
     const col = fi % cols;
     const row = Math.floor(fi / cols);
     const { tx, ty } = getFaceTangentFrame(spec, face);
+    const pts3D = faceInsetPts[fi];
 
-    const pts2D = face.indices.map((vi) => {
-      const d = new THREE.Vector3().subVectors(spec.vertices[vi], face.center);
+    const pts2D = pts3D.map((p) => {
+      const d = new THREE.Vector3().subVectors(p, face.center);
       return { x: d.dot(tx), y: d.dot(ty) };
     });
 
@@ -627,7 +763,7 @@ function buildBufferGeometry(spec) {
       const r = Math.hypot(p.x, p.y);
       if (r > maxR) maxR = r;
     }
-    const uvScale = 0.44 / (maxR || 1);
+    const uvScale = 0.45 / (maxR || 1);
 
     const faceUVs = pts2D.map((p) => {
       const uLocal = 0.5 + p.x * uvScale;
@@ -638,11 +774,10 @@ function buildBufferGeometry(spec) {
       };
     });
 
-    // Fan-triangulate convex polygon (0, i, i+1)
-    for (let i = 1; i < face.indices.length - 1; i++) {
+    for (let i = 1; i < pts3D.length - 1; i++) {
       const tri = [0, i, i + 1];
       for (const k of tri) {
-        const v = spec.vertices[face.indices[k]];
+        const v = pts3D[k];
         positions.push(v.x, v.y, v.z);
         normals.push(face.normal.x, face.normal.y, face.normal.z);
         uvs.push(faceUVs[k].u, faceUVs[k].v);
@@ -650,30 +785,377 @@ function buildBufferGeometry(spec) {
     }
   });
 
+  const group0Count = positions.length / 3;
+
+  const tmpE1 = new THREE.Vector3();
+  const tmpE2 = new THREE.Vector3();
+  const tmpCross = new THREE.Vector3();
+  function pushBevelTri(p0, n0, p1, n1, p2, n2, refNormal) {
+    tmpE1.subVectors(p1, p0);
+    tmpE2.subVectors(p2, p0);
+    tmpCross.crossVectors(tmpE1, tmpE2);
+    if (tmpCross.dot(refNormal) >= 0) {
+      positions.push(p0.x, p0.y, p0.z, p1.x, p1.y, p1.z, p2.x, p2.y, p2.z);
+      normals.push(n0.x, n0.y, n0.z, n1.x, n1.y, n1.z, n2.x, n2.y, n2.z);
+    } else {
+      positions.push(p0.x, p0.y, p0.z, p2.x, p2.y, p2.z, p1.x, p1.y, p1.z);
+      normals.push(n0.x, n0.y, n0.z, n2.x, n2.y, n2.z, n1.x, n1.y, n1.z);
+    }
+    uvs.push(0.5, 0.5, 0.5, 0.5, 0.5, 0.5);
+  }
+
+  const edgeRegistry = new Map();
+  spec.faces.forEach((face, fi) => {
+    const n = face.indices.length;
+    for (let k = 0; k < n; k++) {
+      const u = face.indices[k];
+      const v = face.indices[(k + 1) % n];
+      const key = u < v ? `${u}_${v}` : `${v}_${u}`;
+      if (!edgeRegistry.has(key)) {
+        edgeRegistry.set(key, { u: Math.min(u, v), v: Math.max(u, v), faces: [fi] });
+      } else {
+        edgeRegistry.get(key).faces.push(fi);
+      }
+    }
+  });
+
+  for (const edge of edgeRegistry.values()) {
+    if (edge.faces.length !== 2) continue;
+    const [fa, fb] = edge.faces;
+    const nA = spec.faces[fa].normal;
+    const nB = spec.faces[fb].normal;
+    const nMid = new THREE.Vector3().addVectors(nA, nB).normalize();
+
+    const nSideA = nA.clone().lerp(nMid, 0.42).normalize();
+    const nSideB = nB.clone().lerp(nMid, 0.42).normalize();
+
+    const pAu = insetMap.get(`${fa}:${edge.u}`);
+    const pAv = insetMap.get(`${fa}:${edge.v}`);
+    const pBu = insetMap.get(`${fb}:${edge.u}`);
+    const pBv = insetMap.get(`${fb}:${edge.v}`);
+
+    pushBevelTri(pAu, nSideA, pBu, nSideB, pBv, nSideB, nMid);
+    pushBevelTri(pAu, nSideA, pBv, nSideB, pAv, nSideA, nMid);
+  }
+
+  const vertexFaces = spec.vertices.map(() => []);
+  spec.faces.forEach((face, fi) => {
+    for (const vi of face.indices) {
+      vertexFaces[vi].push(fi);
+    }
+  });
+
+  vertexFaces.forEach((fList, vi) => {
+    if (fList.length < 3) return;
+    const cornerNormal = spec.vertices[vi].clone().normalize();
+    const pts = fList.map((fi) => ({
+      pos: insetMap.get(`${fi}:${vi}`),
+      norm: spec.faces[fi].normal.clone().lerp(cornerNormal, 0.58).normalize(),
+    }));
+
+    const center = new THREE.Vector3();
+    for (const p of pts) center.add(p.pos);
+    center.divideScalar(pts.length);
+
+    const ref =
+      Math.abs(cornerNormal.y) < 0.9 ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(1, 0, 0);
+    const tx = new THREE.Vector3().crossVectors(ref, cornerNormal).normalize();
+    const ty = new THREE.Vector3().crossVectors(cornerNormal, tx).normalize();
+
+    pts.sort((a, b) => {
+      const da = new THREE.Vector3().subVectors(a.pos, center);
+      const db = new THREE.Vector3().subVectors(b.pos, center);
+      return Math.atan2(da.dot(ty), da.dot(tx)) - Math.atan2(db.dot(ty), db.dot(tx));
+    });
+
+    for (let i = 1; i < pts.length - 1; i++) {
+      pushBevelTri(
+        pts[0].pos,
+        pts[0].norm,
+        pts[i].pos,
+        pts[i].norm,
+        pts[i + 1].pos,
+        pts[i + 1].norm,
+        cornerNormal
+      );
+    }
+  });
+
+  const group1Count = positions.length / 3 - group0Count;
+
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
   geometry.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
   geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  geometry.addGroup(group0Start, group0Count, 0);
+  geometry.addGroup(group0Count, group1Count, 1);
   geometry.computeBoundingSphere();
 
   GEOM_CACHE.set(spec.type, geometry);
   return geometry;
 }
 
-function createFaceAtlasMaterial(spec, themeId) {
+function seededRand(seed) {
+  let s = seed % 2147483647;
+  if (s <= 0) s += 2147483646;
+  return () => {
+    s = (s * 16807) % 2147483647;
+    return (s - 1) / 2147483646;
+  };
+}
+
+function grayStr(val01) {
+  const c = Math.max(0, Math.min(255, Math.round(val01 * 255)));
+  return `rgb(${c},${c},${c})`;
+}
+
+/**
+ * Convert a grayscale engraved height canvas into a smooth tangent-space Normal Map
+ * so recessed numerals have true 3D carved V-groove walls catching directional light.
+ */
+function buildNormalMapFromHeight(heightCanvas, strength = 4.2) {
+  const w = heightCanvas.width;
+  const h = heightCanvas.height;
+  const srcCtx = heightCanvas.getContext('2d');
+  const src = srcCtx.getImageData(0, 0, w, h).data;
+
+  const outCanvas = document.createElement('canvas');
+  outCanvas.width = w;
+  outCanvas.height = h;
+  const outCtx = outCanvas.getContext('2d');
+  const outImg = outCtx.createImageData(w, h);
+  const dst = outImg.data;
+
+  for (let y = 0; y < h; y++) {
+    const ym1 = y > 0 ? y - 1 : 0;
+    const yp1 = y < h - 1 ? y + 1 : h - 1;
+    const row = y * w;
+    const rowUp = ym1 * w;
+    const rowDn = yp1 * w;
+
+    for (let x = 0; x < w; x++) {
+      const xm1 = x > 0 ? x - 1 : 0;
+      const xp1 = x < w - 1 ? x + 1 : w - 1;
+
+      // Sobel kernel on red channel (0..1 height)
+      const tl = src[(rowUp + xm1) * 4] / 255;
+      const t = src[(rowUp + x) * 4] / 255;
+      const tr = src[(rowUp + xp1) * 4] / 255;
+      const l = src[(row + xm1) * 4] / 255;
+      const r = src[(row + xp1) * 4] / 255;
+      const bl = src[(rowDn + xm1) * 4] / 255;
+      const b = src[(rowDn + x) * 4] / 255;
+      const br = src[(rowDn + xp1) * 4] / 255;
+
+      // dH/du (right) and dH/dv (up = -canvasY)
+      const dHdu = (tr + 2 * r + br - (tl + 2 * l + bl)) * 0.25;
+      const dHdv = (tl + 2 * t + tr - (bl + 2 * b + br)) * 0.25;
+
+      let nx = -dHdu * strength;
+      let ny = -dHdv * strength;
+      let nz = 1.0;
+      const invLen = 1 / Math.hypot(nx, ny, nz);
+      nx *= invLen;
+      ny *= invLen;
+      nz *= invLen;
+
+      const idx = (row + x) * 4;
+      dst[idx] = Math.round((nx * 0.5 + 0.5) * 255);
+      dst[idx + 1] = Math.round((ny * 0.5 + 0.5) * 255);
+      dst[idx + 2] = Math.round((nz * 0.5 + 0.5) * 255);
+      dst[idx + 3] = 255;
+    }
+  }
+
+  outCtx.putImageData(outImg, 0, 0);
+  const tex = new THREE.CanvasTexture(outCanvas);
+  tex.anisotropy = 4;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+function paintMaterialBase(ctx, heightCtx, roughCtx, metalCtx, clearCtx, theme, ox, oy, cellSize, fi) {
+  const cx = ox + cellSize * 0.5;
+  const cy = oy + cellSize * 0.5;
+  const rand = seededRand(fi * 9973 + theme.id.charCodeAt(0) * 131 + 17);
+
+  // Flat smooth base values across PBR maps
+  heightCtx.fillStyle = '#f2f2f2';
+  heightCtx.fillRect(ox, oy, cellSize, cellSize);
+
+  roughCtx.fillStyle = grayStr(theme.roughness);
+  roughCtx.fillRect(ox, oy, cellSize, cellSize);
+
+  metalCtx.fillStyle = grayStr(theme.metalness);
+  metalCtx.fillRect(ox, oy, cellSize, cellSize);
+
+  clearCtx.fillStyle = '#ffffff';
+  clearCtx.fillRect(ox, oy, cellSize, cellSize);
+
+  if (theme.materialType === 'metal') {
+    const grad = ctx.createLinearGradient(ox, oy, ox + cellSize, oy + cellSize);
+    grad.addColorStop(0, theme.bodyMid);
+    grad.addColorStop(0.45, theme.bodyColor);
+    grad.addColorStop(0.8, theme.bodyMid);
+    grad.addColorStop(1, theme.bodyColor);
+    ctx.fillStyle = grad;
+    ctx.fillRect(ox, oy, cellSize, cellSize);
+
+    ctx.save();
+    for (let i = 0; i < 80; i++) {
+      const y = oy + rand() * cellSize;
+      const dy = (rand() - 0.5) * 10;
+      const alpha = 0.04 + rand() * 0.075;
+      ctx.strokeStyle = i % 2 === 0 ? `rgba(255,255,255,${alpha})` : `rgba(0,0,0,${alpha * 1.2})`;
+      ctx.lineWidth = 0.8 + rand() * 1.2;
+      ctx.beginPath();
+      ctx.moveTo(ox, y);
+      ctx.lineTo(ox + cellSize, y + dy);
+      ctx.stroke();
+
+      heightCtx.strokeStyle = i % 2 === 0 ? 'rgba(255,255,255,0.08)' : 'rgba(180,180,180,0.09)';
+      heightCtx.lineWidth = 1;
+      heightCtx.beginPath();
+      heightCtx.moveTo(ox, y);
+      heightCtx.lineTo(ox + cellSize, y + dy);
+      heightCtx.stroke();
+
+      roughCtx.strokeStyle = i % 2 === 0 ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)';
+      roughCtx.lineWidth = 1.1;
+      roughCtx.beginPath();
+      roughCtx.moveTo(ox, y);
+      roughCtx.lineTo(ox + cellSize, y + dy);
+      roughCtx.stroke();
+    }
+    ctx.restore();
+  } else if (theme.materialType === 'gemstone') {
+    const grad = ctx.createRadialGradient(
+      cx - cellSize * 0.12,
+      cy - cellSize * 0.14,
+      cellSize * 0.04,
+      cx,
+      cy,
+      cellSize * 0.56
+    );
+    grad.addColorStop(0, theme.edgeColor);
+    grad.addColorStop(0.42, theme.bodyMid);
+    grad.addColorStop(1, theme.bodyColor);
+    ctx.fillStyle = grad;
+    ctx.fillRect(ox, oy, cellSize, cellSize);
+
+    ctx.save();
+    for (let i = 0; i < 6; i++) {
+      const x1 = ox + rand() * cellSize;
+      const y1 = oy + rand() * cellSize;
+      const rad = cellSize * (0.14 + rand() * 0.24);
+      const cg = ctx.createRadialGradient(x1, y1, 2, x1, y1, rad);
+      cg.addColorStop(0, theme.swirlColor);
+      cg.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = cg;
+      ctx.fillRect(ox, oy, cellSize, cellSize);
+    }
+    ctx.restore();
+  } else if (theme.materialType === 'marble') {
+    const grad = ctx.createRadialGradient(cx, cy, cellSize * 0.08, cx, cy, cellSize * 0.6);
+    grad.addColorStop(0, theme.bodyMid);
+    grad.addColorStop(1, theme.bodyColor);
+    ctx.fillStyle = grad;
+    ctx.fillRect(ox, oy, cellSize, cellSize);
+
+    ctx.save();
+    for (let v = 0; v < 5; v++) {
+      ctx.beginPath();
+      let vx = ox + rand() * cellSize * 0.3;
+      let vy = oy + rand() * cellSize;
+      ctx.moveTo(vx, vy);
+      for (let step = 0; step < 5; step++) {
+        vx += cellSize * 0.22;
+        vy += (rand() - 0.5) * cellSize * 0.26;
+        ctx.lineTo(vx, vy);
+      }
+      ctx.strokeStyle = theme.swirlColor;
+      ctx.lineWidth = 1.4 + rand() * 2.2;
+      ctx.stroke();
+    }
+    ctx.restore();
+  } else {
+    const grad = ctx.createRadialGradient(
+      cx - cellSize * 0.1,
+      cy - cellSize * 0.1,
+      cellSize * 0.04,
+      cx,
+      cy,
+      cellSize * 0.56
+    );
+    grad.addColorStop(0, theme.bodyMid);
+    grad.addColorStop(0.65, theme.bodyColor);
+    grad.addColorStop(1, theme.bodyColor);
+    ctx.fillStyle = grad;
+    ctx.fillRect(ox, oy, cellSize, cellSize);
+
+    ctx.save();
+    for (let s = 0; s < 4; s++) {
+      ctx.beginPath();
+      const sx = ox + rand() * cellSize;
+      const sy = oy + rand() * cellSize;
+      const r = cellSize * (0.2 + rand() * 0.28);
+      const sg = ctx.createRadialGradient(sx, sy, 2, sx, sy, r);
+      sg.addColorStop(0, theme.swirlColor);
+      sg.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = sg;
+      ctx.fillRect(ox, oy, cellSize, cellSize);
+    }
+    ctx.restore();
+  }
+}
+
+function createDieMaterials(spec, themeId) {
   const theme = DICE_THEMES[themeId] || DICE_THEMES.obsidian;
   const cacheKey = `${spec.type}::${theme.id}`;
   if (MAT_CACHE.has(cacheKey)) return MAT_CACHE.get(cacheKey);
 
   const { cols, rows } = getAtlasGrid(spec.faces.length);
   const cellSize = 256;
-  const canvas = document.createElement('canvas');
-  canvas.width = cols * cellSize;
-  canvas.height = rows * cellSize;
-  const ctx = canvas.getContext('2d');
+  const atlasW = cols * cellSize;
+  const atlasH = rows * cellSize;
+
+  const makeCanvas = () => {
+    const c = document.createElement('canvas');
+    c.width = atlasW;
+    c.height = atlasH;
+    return [c, c.getContext('2d')];
+  };
+
+  const [colorCanvas, ctx] = makeCanvas();
+  const [heightCanvas, heightCtx] = makeCanvas();
+  const [roughCanvas, roughCtx] = makeCanvas();
+  const [metalCanvas, metalCtx] = makeCanvas();
+  const [clearCanvas, clearCtx] = makeCanvas();
+  const [emissiveCanvas, emissiveCtx] = makeCanvas();
+
+  // Separate crisp mask canvas for smooth V-groove normal bevels
+  const [grooveCanvas, grooveCtx] = makeCanvas();
+  grooveCtx.fillStyle = '#f2f2f2';
+  grooveCtx.fillRect(0, 0, atlasW, atlasH);
 
   ctx.fillStyle = theme.bodyColor;
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillRect(0, 0, atlasW, atlasH);
+  heightCtx.fillStyle = '#f2f2f2';
+  heightCtx.fillRect(0, 0, atlasW, atlasH);
+  roughCtx.fillStyle = grayStr(theme.roughness);
+  roughCtx.fillRect(0, 0, atlasW, atlasH);
+  metalCtx.fillStyle = grayStr(theme.metalness);
+  metalCtx.fillRect(0, 0, atlasW, atlasH);
+  clearCtx.fillStyle = '#ffffff';
+  clearCtx.fillRect(0, 0, atlasW, atlasH);
+  emissiveCtx.fillStyle = '#000000';
+  emissiveCtx.fillRect(0, 0, atlasW, atlasH);
+
+  const inset = spec.bevelInset ?? 0.095;
+  const fontFamily = '"Montserrat", "Inter", "Segoe UI", system-ui, -apple-system, sans-serif';
+  const inkRoughStr = grayStr(theme.inkRoughness ?? 0.28);
+  const inkMetalStr = grayStr(theme.inkMetalness ?? 0.4);
+  const hasInkEmissive = (theme.inkEmissive || 0) > 0;
 
   spec.faces.forEach((face, fi) => {
     const col = fi % cols;
@@ -685,7 +1167,8 @@ function createFaceAtlasMaterial(spec, themeId) {
 
     const { tx, ty } = getFaceTangentFrame(spec, face);
     const pts2D = face.indices.map((vi) => {
-      const d = new THREE.Vector3().subVectors(spec.vertices[vi], face.center);
+      const p = spec.vertices[vi].clone().lerp(face.center, inset);
+      const d = new THREE.Vector3().subVectors(p, face.center);
       return { x: d.dot(tx), y: d.dot(ty) };
     });
 
@@ -694,107 +1177,175 @@ function createFaceAtlasMaterial(spec, themeId) {
       const r = Math.hypot(p.x, p.y);
       if (r > maxR) maxR = r;
     }
-    const scale = (0.44 * cellSize) / (maxR || 1);
+    const scale = (0.45 * cellSize) / (maxR || 1);
     const polyPts = pts2D.map((p) => ({
       x: cx + p.x * scale,
-      y: cy - p.y * scale, // Canvas Y goes downward
+      y: cy - p.y * scale,
     }));
 
-    ctx.save();
+    const allCtxs = [ctx, heightCtx, roughCtx, metalCtx, clearCtx, grooveCtx, emissiveCtx];
+    for (const c of allCtxs) {
+      c.save();
+      c.beginPath();
+      c.rect(ox, oy, cellSize, cellSize);
+      c.clip();
+    }
 
-    // Base polygon fill with subtle radial sheen
-    const grad = ctx.createRadialGradient(
-      cx - cellSize * 0.08,
-      cy - cellSize * 0.08,
-      cellSize * 0.04,
-      cx,
-      cy,
-      cellSize * 0.48
-    );
-    grad.addColorStop(0, theme.edgeColor);
-    grad.addColorStop(0.55, theme.bodyColor);
-    grad.addColorStop(1, theme.bodyColor);
+    paintMaterialBase(ctx, heightCtx, roughCtx, metalCtx, clearCtx, theme, ox, oy, cellSize, fi);
 
+    // Subtle shaded rim around the inset polygon edge
     ctx.beginPath();
     polyPts.forEach((p, idx) => (idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
     ctx.closePath();
-    ctx.fillStyle = grad;
-    ctx.fill();
-
-    // Subtle inner bevel border
-    ctx.lineWidth = 7;
-    ctx.strokeStyle = theme.bevelDark;
+    ctx.lineWidth = 5;
+    ctx.strokeStyle =
+      theme.materialType === 'marble' ? 'rgba(130, 112, 84, 0.18)' : 'rgba(255, 255, 255, 0.07)';
     ctx.stroke();
 
-    // Crisp inset highlight polygon
-    const insetPts = polyPts.map((p) => ({
-      x: cx + (p.x - cx) * 0.87,
-      y: cy + (p.y - cy) * 0.87,
-    }));
-    ctx.beginPath();
-    insetPts.forEach((p, idx) => (idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
-    ctx.closePath();
-    ctx.lineWidth = 2.5;
-    ctx.strokeStyle = theme.bevelLight;
-    ctx.stroke();
+    /**
+     * Draw cleanly carved & high-contrast satin-metallic inlaid numerals across PBR maps:
+     *  - Crisp recessed V-groove slope on normalMap so digits genuinely sit inside the die
+     *  - Balanced satin-metallic inlay (stays bright & ultra-legible from every camera angle!)
+     *  - Clearcoat dip inside the carving so polished varnish frames each recessed digit
+     *  - Whisper-subtle emissive mask on bright inks so shadowed faces remain effortlessly readable
+     */
+    const drawEngravedNumeral = (text, x, y, fontSize, underline = false) => {
+      const fontSpec = `900 ${fontSize}px ${fontFamily}`;
+      const barW = fontSize * 0.48;
+      const barH = Math.max(5.2, fontSize * 0.082);
+      const barY = y + fontSize * 0.46;
+      const bx = x - barW * 0.5;
 
-    // Subtle specular micro-speckle texture for tactile finish
-    ctx.fillStyle = theme.bevelLight;
-    for (let s = 0; s < 14; s++) {
-      const sx = ox + ((fi * 73 + s * 97) % 190) + 32;
-      const sy = oy + ((fi * 41 + s * 61) % 190) + 32;
-      ctx.globalAlpha = 0.08;
-      ctx.fillRect(sx, sy, 2, 2);
-    }
-    ctx.globalAlpha = 1;
+      const stamp = (targetCtx) => {
+        targetCtx.font = fontSpec;
+        targetCtx.textAlign = 'center';
+        targetCtx.textBaseline = 'middle';
+        targetCtx.fillText(text, x, y);
+        if (underline) {
+          targetCtx.beginPath();
+          targetCtx.roundRect(bx, barY, barW, barH, barH * 0.45);
+          targetCtx.fill();
+        }
+      };
 
-    // Draw numbers
-    ctx.fillStyle = theme.textColor;
-    ctx.shadowColor = theme.textGlow;
-    ctx.shadowBlur = 8;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
+      // 1. Clean chamfered V-groove recess on grooveCanvas (converted to 3D Normal Map)
+      grooveCtx.save();
+      grooveCtx.font = fontSpec;
+      grooveCtx.textAlign = 'center';
+      grooveCtx.textBaseline = 'middle';
+      grooveCtx.lineJoin = 'round';
+      grooveCtx.strokeStyle = '#9a9a9a';
+      grooveCtx.lineWidth = Math.max(3.0, fontSize * 0.044);
+      grooveCtx.strokeText(text, x, y);
+      grooveCtx.fillStyle = '#242424';
+      stamp(grooveCtx);
+      if (underline) {
+        grooveCtx.strokeStyle = '#9a9a9a';
+        grooveCtx.lineWidth = 2.6;
+        grooveCtx.beginPath();
+        grooveCtx.roundRect(bx, barY, barW, barH, barH * 0.45);
+        grooveCtx.stroke();
+      }
+      grooveCtx.restore();
+
+      // 2. Roughness, Metalness, Clearcoat & subtle readability Emissive masks
+      roughCtx.fillStyle = inkRoughStr;
+      stamp(roughCtx);
+
+      metalCtx.fillStyle = inkMetalStr;
+      stamp(metalCtx);
+
+      clearCtx.fillStyle = '#262626';
+      stamp(clearCtx);
+
+      if (hasInkEmissive) {
+        emissiveCtx.fillStyle = theme.textColor;
+        stamp(emissiveCtx);
+      }
+
+      // 3. Albedo: crisp recessed groove pocket + pure, high-contrast satin-metallic ink fill
+      ctx.save();
+      ctx.font = fontSpec;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.lineJoin = 'round';
+
+      // Subtle outer lip catch-light on bottom-right edge where die body bevels into engraving
+      ctx.fillStyle =
+        theme.materialType === 'marble' || theme.id === 'burnished_gold'
+          ? 'rgba(255, 250, 232, 0.36)'
+          : 'rgba(255, 245, 215, 0.14)';
+      ctx.fillText(text, x + 0.8, y + 1.1);
+
+      // Clean carved recess pocket behind the ink (adds crisp contrast & depth without muddying stroke)
+      ctx.lineWidth = Math.max(2.4, fontSize * 0.042);
+      ctx.strokeStyle = theme.grooveShadow;
+      ctx.strokeText(text, x - 0.5, y - 0.7);
+
+      // Bright, rich satin-metallic gradient fill (unobstructed — no muddy top stroke!)
+      const inkGrad = ctx.createLinearGradient(x, y - fontSize * 0.44, x, y + fontSize * 0.46);
+      inkGrad.addColorStop(0, theme.textColorDeep);
+      inkGrad.addColorStop(0.24, theme.textColor);
+      inkGrad.addColorStop(0.78, theme.textColor);
+      inkGrad.addColorStop(1, theme.textColorDeep);
+
+      ctx.fillStyle = inkGrad;
+      ctx.fillText(text, x, y);
+
+      if (underline) {
+        ctx.fillStyle = theme.grooveShadow;
+        ctx.beginPath();
+        ctx.roundRect(bx - 1, barY - 1.1, barW + 2, barH + 2, barH * 0.5);
+        ctx.fill();
+
+        ctx.fillStyle = inkGrad;
+        ctx.beginPath();
+        ctx.roundRect(bx, barY, barW, barH, barH * 0.45);
+        ctx.fill();
+      }
+      ctx.restore();
+    };
 
     if (spec.isVertexRead) {
-      // d4: draw each corner's number oriented upright pointing toward that corner
-      const fontSize = 54;
-      ctx.font = `800 ${fontSize}px "Segoe UI", system-ui, -apple-system, sans-serif`;
+      const fontSize = 57;
       polyPts.forEach((pt, ci) => {
         const dx = pt.x - cx;
         const dy = pt.y - cy;
         const angle = Math.atan2(dy, dx) + Math.PI / 2;
-        const txPos = cx + dx * 0.56;
-        const tyPos = cy + dy * 0.56;
-        ctx.save();
-        ctx.translate(txPos, tyPos);
-        ctx.rotate(angle);
-        ctx.fillText(String(face.cornerValues[ci]), 0, 0);
-        ctx.restore();
+        const txPos = cx + dx * 0.55;
+        const tyPos = cy + dy * 0.55;
+
+        for (const c of allCtxs) {
+          c.save();
+          c.translate(txPos, tyPos);
+          c.rotate(angle);
+        }
+
+        drawEngravedNumeral(String(face.cornerValues[ci]), 0, 0, fontSize, false);
+
+        for (const c of allCtxs) {
+          c.restore();
+        }
       });
     } else {
       const label = face.label;
-      let fontSize = 104;
+      let fontSize = 114;
       let yOffset = 0;
       if (spec.type === 'd6') {
-        fontSize = 114;
+        fontSize = 128;
       } else if (spec.type === 'd8') {
-        fontSize = 86;
+        fontSize = 95;
         yOffset = 6;
       } else if (spec.isKite) {
-        fontSize = label.length >= 2 ? 62 : 76;
-        // Center slightly below geometric center where kite is widest
-        yOffset = 14;
+        fontSize = label.length >= 2 ? 66 : 84;
+        yOffset = 15;
       } else if (spec.type === 'd12') {
-        fontSize = label.length >= 2 ? 78 : 88;
+        fontSize = label.length >= 2 ? 84 : 98;
       } else if (spec.type === 'd20') {
-        fontSize = label.length >= 2 ? 62 : 74;
-        yOffset = 6;
+        fontSize = label.length >= 2 ? 67 : 82;
+        yOffset = 7;
       }
 
-      ctx.font = `800 ${fontSize}px "Segoe UI", system-ui, -apple-system, sans-serif`;
-      ctx.fillText(label, cx, cy + yOffset);
-
-      // Underline 6 and 9 on multi-sided dice so orientation is unmistakable
       const needsUnderline =
         (label === '6' || label === '9') &&
         (spec.type === 'd10' ||
@@ -802,50 +1353,112 @@ function createFaceAtlasMaterial(spec, themeId) {
           spec.type === 'd12' ||
           spec.type === 'd20');
 
-      if (needsUnderline) {
-        const barW = fontSize * 0.44;
-        const barY = cy + yOffset + fontSize * 0.44;
-        ctx.fillRect(cx - barW * 0.5, barY, barW, 5);
-      }
+      drawEngravedNumeral(label, cx, cy + yOffset, fontSize, needsUnderline);
     }
 
-    ctx.restore();
+    for (const c of allCtxs) {
+      c.restore();
+    }
   });
 
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.anisotropy = 8;
-  texture.needsUpdate = true;
+  // Gently blur the carved groove height map onto heightCanvas for clean 3D chamfered walls
+  heightCtx.save();
+  heightCtx.globalCompositeOperation = 'multiply';
+  heightCtx.filter = 'blur(1.25px)';
+  heightCtx.drawImage(grooveCanvas, 0, 0);
+  heightCtx.filter = 'none';
+  heightCtx.restore();
 
-  const material = new THREE.MeshStandardMaterial({
-    map: texture,
-    roughness: theme.roughness,
-    metalness: theme.metalness,
+  const colorTex = new THREE.CanvasTexture(colorCanvas);
+  colorTex.colorSpace = THREE.SRGBColorSpace;
+  colorTex.anisotropy = 8;
+  colorTex.needsUpdate = true;
+
+  const normalTex = buildNormalMapFromHeight(heightCanvas, 3.1);
+
+  const roughTex = new THREE.CanvasTexture(roughCanvas);
+  roughTex.anisotropy = 4;
+  roughTex.needsUpdate = true;
+
+  const metalTex = new THREE.CanvasTexture(metalCanvas);
+  metalTex.anisotropy = 4;
+  metalTex.needsUpdate = true;
+
+  const clearTex = new THREE.CanvasTexture(clearCanvas);
+  clearTex.anisotropy = 4;
+  clearTex.needsUpdate = true;
+
+  let emissiveTex = null;
+  if (hasInkEmissive) {
+    emissiveTex = new THREE.CanvasTexture(emissiveCanvas);
+    emissiveTex.colorSpace = THREE.SRGBColorSpace;
+    emissiveTex.anisotropy = 4;
+    emissiveTex.needsUpdate = true;
+  }
+
+  const isGem = theme.materialType === 'gemstone';
+
+  // Material 0: Main numbered faces with crisp recessed engraving + high-clarity satin-metallic inlay
+  const faceMat = new THREE.MeshPhysicalMaterial({
+    map: colorTex,
+    normalMap: normalTex,
+    normalScale: new THREE.Vector2(0.85, 0.85),
+    roughness: 1.0,
+    roughnessMap: roughTex,
+    metalness: 1.0,
+    metalnessMap: metalTex,
+    clearcoat: theme.clearcoat ?? 0.6,
+    clearcoatMap: clearTex,
+    clearcoatRoughness: theme.clearcoatRoughness ?? 0.16,
+    emissive: hasInkEmissive ? new THREE.Color('#ffffff') : new THREE.Color('#000000'),
+    emissiveMap: emissiveTex,
+    emissiveIntensity: hasInkEmissive ? theme.inkEmissive : 0,
+    reflectivity: 0.9,
+    envMapIntensity: theme.envMapIntensity ?? 1.4,
+    transparent: isGem,
+    opacity: isGem ? theme.opacity ?? 0.93 : 1,
   });
 
-  MAT_CACHE.set(cacheKey, material);
-  return material;
+  // Material 1: Smooth-shaded chamfered bevels & corners
+  const bevelMat = new THREE.MeshPhysicalMaterial({
+    color: new THREE.Color(theme.bevelColor || theme.edgeColor),
+    roughness: theme.bevelRoughness ?? theme.roughness,
+    metalness: theme.bevelMetalness ?? theme.metalness,
+    clearcoat: theme.clearcoat ?? 0.65,
+    clearcoatRoughness: theme.clearcoatRoughness ?? 0.14,
+    reflectivity: 0.95,
+    envMapIntensity: (theme.envMapIntensity ?? 1.4) * 1.12,
+    transparent: isGem,
+    opacity: isGem ? 0.9 : 1,
+  });
+
+  const mats = [faceMat, bevelMat];
+  MAT_CACHE.set(cacheKey, mats);
+  return mats;
 }
 
 export function createDieMesh(type, themeId = 'obsidian') {
   const spec = getDieSpec(type);
   const geometry = buildBufferGeometry(spec);
-  const material = createFaceAtlasMaterial(spec, themeId);
+  const materials = createDieMaterials(spec, themeId);
 
-  const mesh = new THREE.Mesh(geometry, material);
+  const mesh = new THREE.Mesh(geometry, materials);
   mesh.castShadow = true;
   mesh.receiveShadow = true;
 
-  // Crisp subtle edge accent lines so polyhedron facets pop in 3D
-  const edgesGeom = new THREE.EdgesGeometry(geometry, 15);
   const theme = DICE_THEMES[themeId] || DICE_THEMES.obsidian;
-  const edgesMat = new THREE.LineBasicMaterial({
-    color: new THREE.Color(theme.edgeColor),
-    transparent: true,
-    opacity: 0.45,
-  });
-  const wireframe = new THREE.LineSegments(edgesGeom, edgesMat);
-  mesh.add(wireframe);
+  if (theme.materialType === 'gemstone') {
+    const coreMat = new THREE.MeshStandardMaterial({
+      color: new THREE.Color(theme.edgeColor),
+      emissive: new THREE.Color(theme.bodyMid),
+      emissiveIntensity: 0.32,
+      roughness: 0.25,
+      metalness: 0.2,
+    });
+    const core = new THREE.Mesh(geometry, coreMat);
+    core.scale.setScalar(0.68);
+    mesh.add(core);
+  }
 
   return mesh;
 }
@@ -862,15 +1475,11 @@ export function getCannonShape(type, scale = 1) {
   return shape;
 }
 
-/**
- * Determine the exact face value currently facing UP (+Y) for a die with given quaternion.
- */
 export function readDieResult(type, quaternion) {
   const spec = getDieSpec(type);
   const q = new THREE.Quaternion(quaternion.x, quaternion.y, quaternion.z, quaternion.w);
 
   if (spec.isVertexRead) {
-    // d4: highest vertex in world Y
     let bestIdx = 0;
     let maxY = -Infinity;
     const tmp = new THREE.Vector3();
@@ -889,7 +1498,6 @@ export function readDieResult(type, quaternion) {
     };
   }
 
-  // Standard polyhedra: face normal with largest world Y
   let bestFace = spec.faces[0];
   let maxY = -Infinity;
   const tmp = new THREE.Vector3();

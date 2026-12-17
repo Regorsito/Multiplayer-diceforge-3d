@@ -1,8 +1,8 @@
 import * as CANNON from '../vendor/cannon-es.js';
 import { getCannonShape, readDieResult } from './dice-geometry.js';
 
-export const ARENA_HALF_W = 6.2;
-export const ARENA_HALF_D = 4.2;
+export const ARENA_HALF_W = 7.6;
+export const ARENA_HALF_D = 4.7;
 
 // 120Hz internal physics for smooth, realistic 3D tumbling; 30fps recorded keyframes.
 const FIXED_DT = 1 / 120;
@@ -54,9 +54,9 @@ function getHorizRadius(type, scale = 1) {
  * so even 20 dice have ample room to roll, clack, and settle naturally on the felt.
  */
 export function computeDieScale(physicalCount) {
-  if (physicalCount <= 6) return 1.0;
-  const raw = Math.sqrt(6.6 / physicalCount);
-  const clamped = Math.max(0.58, Math.min(1.0, raw));
+  if (physicalCount <= 8) return 1.0;
+  const raw = Math.sqrt(8.4 / physicalCount);
+  const clamped = Math.max(0.64, Math.min(1.0, raw));
   return Math.round(clamped * 100) / 100;
 }
 
@@ -123,8 +123,8 @@ function generateSafeSpawnPositions(physicalDice, dirX, dirZ, dieScale) {
     return positions;
   }
 
-  const anchorX = Math.max(-marginX + 1.0, Math.min(marginX - 1.0, -dirX * 3.1));
-  const anchorZ = Math.max(-marginZ + 0.8, Math.min(marginZ - 0.8, -dirZ * 1.4));
+  const anchorX = Math.max(-marginX + 1.0, Math.min(marginX - 1.0, -dirX * 3.8));
+  const anchorZ = Math.max(-marginZ + 0.8, Math.min(marginZ - 0.8, -dirZ * 1.8));
 
   for (let i = 0; i < count; i++) {
     let placed = null;
@@ -327,7 +327,7 @@ export function simulateDiceRoll(poolEntries, options = {}) {
       : Math.PI + (Math.random() - 0.5) * 0.52;
     dirX = Math.cos(angle);
     dirZ = Math.sin(angle);
-    speedBase = physicalDice.length >= 10 ? 7.4 + Math.random() * 3.2 : 10.5 + Math.random() * 3.8;
+    speedBase = physicalDice.length >= 10 ? 8.4 + Math.random() * 3.4 : 11.6 + Math.random() * 4.0;
   }
 
   const perpX = -dirZ;

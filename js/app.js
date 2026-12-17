@@ -1,8 +1,9 @@
 import { DICE_CATALOG, DICE_THEMES } from './dice-geometry.js';
 import { simulateDiceRoll } from './physics.js';
-import { DiceScene } from './scene.js';
+import { DiceScene, TRAY_THEMES, MAT_ENGRAVINGS } from './scene.js';
 import { RoomNetwork, generateRoomCode, sanitizeRoomCode } from './network.js';
 import { SoundEngine } from './audio.js';
+import { SUPPORTED_LANGUAGES, TRANSLATIONS, detectInitialLanguage, getLangMeta } from './i18n.js';
 
 // Crisp geometric SVG silhouettes for each polyhedral die button
 const DIE_ICONS = {
@@ -15,13 +16,39 @@ const DIE_ICONS = {
   d100: `<svg viewBox="0 0 36 36" fill="none"><polygon points="18,4 31,16 18,32 5,16" stroke="currentColor" stroke-width="2" fill="rgba(240,196,92,0.1)"/><text x="18" y="21" text-anchor="middle" fill="currentColor" font-size="10.5" font-weight="800" font-family="system-ui, sans-serif">%</text></svg>`,
 };
 
+// Crisp gold SVG mini-icons for each mat engraving & D&D class crest
+const CREST_ICONS = {
+  compass: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><polygon points="12,5 17,12 12,19 7,12"/></svg>`,
+  none: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="5" width="16" height="14" rx="2.5" stroke-dasharray="3 2"/></svg>`,
+  barbarian: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="12" y1="3" x2="12" y2="21"/><path d="M12 7c4-1 7-3 8-4 1 4 1 8-1 11-2-1-4-2-7-2"/><path d="M12 7c-4-1-7-3-8-4-1 4-1 8 1 11 2-1 4-2 7-2"/></svg>`,
+  bard: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 4l5 5-7 7a5 5 0 1 1-6-6l8-6z"/><circle cx="10" cy="15" r="1.6"/></svg>`,
+  cleric: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M19.1 4.9l-2.8 2.8M7.7 16.3l-2.8 2.8"/></svg>`,
+  druid: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M19 14a7 7 0 0 1-14 0c2.5 2 11.5 2 14 0z"/><path d="M12 14V4M12 9c2.5-1 4.5-3 5-5M12 9c-2.5-1-4.5-3-5-5"/></svg>`,
+  fighter: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 5l14 14M19 5L5 19"/><path d="M12 4l6 2.5V12c0 4-2.8 6.8-6 8-3.2-1.2-6-4-6-8V6.5L12 4z"/></svg>`,
+  monk: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M12 4a4 4 0 0 1 0 8 4 4 0 0 0 0 8"/><circle cx="12" cy="8" r="1" fill="currentColor"/><circle cx="12" cy="16" r="1" fill="currentColor"/></svg>`,
+  paladin: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="12" y1="3" x2="12" y2="21"/><path d="M8 15h8"/><path d="M12 8c3-3 7-3 9-2-1 4-4 6-9 6-5 0-8-2-9-6 2-1 6-1 9 2z"/></svg>`,
+  ranger: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 4c6 2 8 6 8 8s-2 6-8 8"/><line x1="4" y1="12" x2="20" y2="12"/><polyline points="16 8 20 12 16 16"/></svg>`,
+  rogue: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 4l12 12M18 4L6 16"/><path d="M5 17l3 3M19 17l-3 3"/></svg>`,
+  sorcerer: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3c4 4 6 8 4 13a4.5 4.5 0 0 1-8 0c-2-5 0-9 4-13z"/><path d="M12 10c1.8 2 2.2 4.5 0 7-2.2-2.5-1.8-5 0-7z"/></svg>`,
+  warlock: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="3"/><line x1="12" y1="9.5" x2="12" y2="14.5"/></svg>`,
+  wizard: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="12,3 14.2,9.5 21,12 14.2,14.5 12,21 9.8,14.5 3,12 9.8,9.5"/><circle cx="12" cy="12" r="2.2"/></svg>`,
+};
+
 // State
-const savedName = localStorage.getItem('dice3d_name') || `Player ${Math.floor(10 + Math.random() * 89)}`;
+const initialLang = detectInitialLanguage();
+const defaultPlayerLabel = (TRANSLATIONS[initialLang] || TRANSLATIONS.en).defaultPlayer;
+const savedName = localStorage.getItem('dice3d_name') || `${defaultPlayerLabel} ${Math.floor(10 + Math.random() * 89)}`;
 const savedTheme = localStorage.getItem('dice3d_theme') || 'obsidian';
+const savedTray = localStorage.getItem('dice3d_tray') || 'emerald';
+const savedEngraving = localStorage.getItem('dice3d_engraving') || 'compass';
 
 const state = {
+  lang: initialLang,
   playerName: savedName,
   theme: DICE_THEMES[savedTheme] ? savedTheme : 'obsidian',
+  trayTheme: TRAY_THEMES[savedTray] ? savedTray : 'emerald',
+  matEngraving: MAT_ENGRAVINGS.some((e) => e.id === savedEngraving) ? savedEngraving : 'compass',
+  styleTab: 'dice',
   pool: { d20: 1 }, // Active selection
   lastPool: { d20: 1 },
   modifier: 0,
@@ -31,13 +58,45 @@ const state = {
   unreadHistory: 0,
   isRolling: false,
   activeRollId: null,
+  lastBannerRoll: null,
+  lastBannerIsLocal: false,
 };
 
+function t() {
+  return TRANSLATIONS[state.lang] || TRANSLATIONS.en;
+}
+
+function getDiceThemeLabel(themeObj) {
+  const loc = t().diceThemes?.[themeObj.id];
+  return {
+    name: loc?.name || themeObj.name,
+    category: loc?.category || themeObj.category || '',
+  };
+}
+
+function getTrayThemeLabel(trayObj) {
+  const loc = t().trayThemes?.[trayObj.id];
+  return {
+    name: loc?.name || trayObj.name,
+    category: loc?.category || trayObj.category || '',
+  };
+}
+
+function getEngravingLabel(engObj) {
+  const loc = t().engravings?.[engObj.id];
+  return {
+    name: loc?.name || engObj.name,
+    group: loc?.group || engObj.group || '',
+  };
+}
+
 // DOM References
+const arenaWrap = document.getElementById('arena-wrap');
 const canvasContainer = document.getElementById('canvas-container');
 const flickCanvas = document.getElementById('flick-overlay');
 const flickCtx = flickCanvas.getContext('2d');
 const fxVignette = document.getElementById('fx-vignette');
+const controlDock = document.querySelector('.control-dock');
 
 const diceButtonsEl = document.getElementById('dice-buttons');
 const rollBtn = document.getElementById('roll-btn');
@@ -65,10 +124,23 @@ const statusDot = document.getElementById('status-dot');
 const roomPillText = document.getElementById('room-pill-text');
 const roomPillBadge = document.getElementById('room-pill-badge');
 
+const langBtn = document.getElementById('lang-btn');
+const langBtnCode = document.getElementById('lang-btn-code');
+const langPopover = document.getElementById('lang-popover');
+const langListEl = document.getElementById('lang-list');
+
 const themeBtn = document.getElementById('theme-btn');
 const themeBtnDot = document.getElementById('theme-btn-dot');
 const themePopover = document.getElementById('theme-popover');
 const themeGrid = document.getElementById('theme-grid');
+const trayGrid = document.getElementById('tray-grid');
+const engravingGrid = document.getElementById('engraving-grid');
+const styleTabBtns = document.querySelectorAll('.popover-tab');
+const stylePanes = {
+  dice: document.getElementById('style-pane-dice'),
+  mat: document.getElementById('style-pane-mat'),
+  crest: document.getElementById('style-pane-crest'),
+};
 
 const soundBtn = document.getElementById('sound-btn');
 const soundOnIcon = document.getElementById('sound-on-icon');
@@ -108,8 +180,18 @@ if (window.innerWidth <= 960) {
 }
 
 // Initialize 3D Scene & Audio
-const diceScene = new DiceScene(canvasContainer);
+const diceScene = new DiceScene(canvasContainer, {
+  trayTheme: state.trayTheme,
+  matEngraving: state.matEngraving,
+});
 const soundEngine = new SoundEngine();
+
+// Refresh carved die face textures once webfont Montserrat finishes loading
+if (document.fonts && document.fonts.ready) {
+  document.fonts.ready.then(() => {
+    diceScene.refreshDiceMaterials();
+  });
+}
 
 // Initialize Room Networking
 const network = new RoomNetwork({
@@ -174,7 +256,7 @@ function formatShortRollLabel(poolEntries, modifier = 0) {
     return formatFormula(poolEntries, modifier);
   }
   const totalCount = poolEntries.reduce((sum, e) => sum + e.count, 0);
-  let str = `${totalCount} dice`;
+  let str = t().diceCountShort(totalCount);
   if (modifier > 0) str += ` + ${modifier}`;
   else if (modifier < 0) str += ` − ${Math.abs(modifier)}`;
   return str;
@@ -182,12 +264,13 @@ function formatShortRollLabel(poolEntries, modifier = 0) {
 
 function formatRelativeTime(ts) {
   const diffSec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
-  if (diffSec < 10) return 'just now';
-  if (diffSec < 60) return `${diffSec}s ago`;
+  const loc = t();
+  if (diffSec < 10) return loc.justNow;
+  if (diffSec < 60) return loc.secAgo(diffSec);
   const m = Math.floor(diffSec / 60);
-  if (m < 60) return `${m}m ago`;
+  if (m < 60) return loc.minAgo(m);
   const h = Math.floor(m / 60);
-  return `${h}h ago`;
+  return loc.hourAgo(h);
 }
 
 function getShareUrl(code) {
@@ -226,6 +309,7 @@ function renderQrCode(text) {
 // ==================== DICE POOL & ROLLING ====================
 
 function renderDiceButtons() {
+  const loc = t();
   diceButtonsEl.innerHTML = '';
 
   for (const die of DICE_CATALOG) {
@@ -235,8 +319,8 @@ function renderDiceButtons() {
     btn.className = `die-btn${count > 0 ? ' selected' : ''}`;
     btn.dataset.type = die.type;
     btn.title = state.instantMode
-      ? `Click to throw 1${die.label}`
-      : `Click to add ${die.label} (right-click to remove)`;
+      ? loc.dieTitleInstant(die.label)
+      : loc.dieTitlePool(die.label);
 
     btn.innerHTML = `
       ${DIE_ICONS[die.type] || DIE_ICONS.d6}
@@ -249,7 +333,7 @@ function renderDiceButtons() {
       minus.type = 'button';
       minus.className = 'die-minus-btn';
       minus.textContent = '−';
-      minus.title = `Remove one ${die.label}`;
+      minus.title = loc.dieRemoveOne(die.label);
       minus.addEventListener('click', (e) => {
         e.stopPropagation();
         adjustPool(die.type, -1);
@@ -290,14 +374,14 @@ function adjustPool(type, delta) {
   if (delta > 0) {
     const addPhysical = type === 'd100' ? 2 : 1;
     if (getTotalPhysicalDice() + addPhysical > 20) {
-      showToast('Maximum 20 dice per throw');
+      showToast(t().toastMaxDice);
       return;
     }
   }
   const next = Math.max(0, cur + delta);
   if (next === 0) delete state.pool[type];
   else state.pool[type] = next;
-  soundEngine.playTick(delta > 0 ? 1.05 : 0.84);
+  soundEngine.playTick(delta > 0 ? 1.05 : 0.84, state.theme);
   renderDiceButtons();
 }
 
@@ -348,14 +432,16 @@ function executeRollPlayback(rollPayload, { isLocal = false, addToHistory = true
   state.activeRollId = rollPayload.rollId;
   resultBanner.classList.add('hidden');
 
+  const rollTheme = rollPayload.theme || state.theme || 'obsidian';
+
   if (!instant) {
-    soundEngine.playThrowWhoosh();
+    soundEngine.playThrowWhoosh(rollTheme);
   }
 
   diceScene.playRoll(rollPayload, {
     instant,
     onImpact: (imp) => {
-      soundEngine.playImpact(imp.k, imp.v);
+      soundEngine.playImpact(imp.k, imp.v, rollTheme);
     },
     onComplete: () => {
       if (state.activeRollId !== rollPayload.rollId) return;
@@ -400,13 +486,17 @@ function triggerScreenVignette(kind) {
 }
 
 function showResultBanner(roll, isLocal) {
+  const loc = t();
+  state.lastBannerRoll = roll;
+  state.lastBannerIsLocal = isLocal;
+
   const theme = DICE_THEMES[roll.theme] || DICE_THEMES.obsidian;
   resultPlayerDot.style.background = theme.swatch;
   resultPlayerDot.style.borderColor = theme.accent;
   resultWho.textContent =
     isLocal || roll.senderId === network.clientId
-      ? 'You rolled'
-      : `${roll.senderName || 'Player'} rolled`;
+      ? loc.youRolled
+      : loc.otherRolled(roll.senderName || loc.defaultPlayer);
   resultFormula.textContent = roll.formula || '';
   resultTotal.textContent = String(roll.total);
 
@@ -417,6 +507,7 @@ function showResultBanner(roll, isLocal) {
   resultBanner.classList.remove('hidden', 'crit', 'fumble', 'secret-only');
   resultCritTag.classList.add('hidden');
   resultCritTag.classList.remove('fumble');
+  resultSecretBadge.textContent = loc.secretBadge;
   resultSecretBadge.classList.toggle('hidden', !roll.isSecret);
   if (roll.isSecret) {
     resultBanner.classList.add('secret-only');
@@ -424,16 +515,16 @@ function showResultBanner(roll, isLocal) {
 
   if (hasD20Crit) {
     resultBanner.classList.add('crit');
-    resultCritTag.textContent = '✦ NAT 20 CRITICAL!';
+    resultCritTag.textContent = loc.critD20;
     resultCritTag.classList.remove('hidden');
   } else if (hasD20Fumble) {
     resultBanner.classList.add('fumble');
-    resultCritTag.textContent = '💀 CRITICAL FAIL • NAT 1';
+    resultCritTag.textContent = loc.fumbleD20;
     resultCritTag.classList.add('fumble');
     resultCritTag.classList.remove('hidden');
   } else if (hasOtherCrit) {
     resultBanner.classList.add('crit');
-    resultCritTag.textContent = '✦ PERFECT 100!';
+    resultCritTag.textContent = loc.critD100;
     resultCritTag.classList.remove('hidden');
   }
 
@@ -488,16 +579,17 @@ function handleHistorySync(synced) {
     if (latest && latest.frames?.length && !state.activeRollId) {
       executeRollPlayback(latest, { isLocal: false, addToHistory: false, instant: true });
     }
-    showToast(`Synced ${added} recent roll${added === 1 ? '' : 's'} from room`);
+    showToast(t().toastSynced(added));
   }
 }
 
 function renderHistory() {
+  const loc = t();
   if (state.history.length === 0) {
     historyListEl.innerHTML = `
       <div class="empty-history">
         <div class="empty-icon">🎲</div>
-        <p>No rolls yet.<br/>Throw any dice to start!</p>
+        <p>${loc.emptyHistoryHtml}</p>
       </div>
     `;
     return;
@@ -528,8 +620,8 @@ function renderHistory() {
       <div class="history-item-top">
         <div class="history-who">
           <span class="player-mini-dot" style="background:${theme.swatch};border-color:${theme.accent}"></span>
-          <span class="history-who-name">${escapeHtml(r.senderName || 'Player')}${isMe ? ' (You)' : ''}</span>
-          ${r.isSecret ? '<span class="secret-pill">Secret</span>' : ''}
+          <span class="history-who-name">${escapeHtml(r.senderName || loc.defaultPlayer)}${isMe ? loc.youSuffix : ''}</span>
+          ${r.isSecret ? `<span class="secret-pill">${escapeHtml(loc.secretBadge)}</span>` : ''}
         </div>
         <span class="history-time">${formatRelativeTime(r.timestamp || Date.now())}</span>
       </div>
@@ -539,7 +631,7 @@ function renderHistory() {
       </div>
       <div class="history-replay-row">
         <span>${escapeHtml(r.formula || '')}</span>
-        ${r.frames && r.frames.length > 1 ? '<button type="button" class="replay-btn">Replay 3D</button>' : ''}
+        ${r.frames && r.frames.length > 1 ? `<button type="button" class="replay-btn">${escapeHtml(loc.replay3d)}</button>` : ''}
       </div>
     `;
 
@@ -556,13 +648,14 @@ function renderHistory() {
 }
 
 function renderPeers(peers) {
+  const loc = t();
   const buildChips = (container) => {
     container.innerHTML = '';
     for (const p of peers) {
       const theme = DICE_THEMES[p.theme] || DICE_THEMES.obsidian;
       const el = document.createElement('span');
       el.className = `player-chip${p.isSelf ? ' self' : ''}`;
-      el.innerHTML = `<span class="player-mini-dot" style="background:${theme.swatch};border-color:${theme.accent}"></span><span>${escapeHtml(p.name)}${p.isSelf ? ' (You)' : ''}</span>`;
+      el.innerHTML = `<span class="player-mini-dot" style="background:${theme.swatch};border-color:${theme.accent}"></span><span>${escapeHtml(p.name)}${p.isSelf ? loc.youSuffix : ''}</span>`;
       container.appendChild(el);
     }
   };
@@ -579,12 +672,13 @@ function renderPeers(peers) {
 }
 
 function updateConnectionUI(status, code) {
+  const loc = t();
   statusDot.className = `status-dot ${status}`;
 
   if (status === 'solo' || !code) {
-    roomPillText.textContent = 'Connect Devices';
+    roomPillText.textContent = loc.connectDevices;
     roomPillBadge.classList.add('hidden');
-    panelRoomSubtitle.textContent = 'Solo session';
+    panelRoomSubtitle.textContent = loc.soloSession;
     modalDisconnectedView.classList.remove('hidden');
     modalConnectedView.classList.add('hidden');
     updateUrlRoom(null);
@@ -606,17 +700,17 @@ function updateConnectionUI(status, code) {
   localhostTip.classList.toggle('hidden', !isLocalHost);
 
   if (status === 'online') {
-    roomPillText.textContent = `Room ${code}`;
-    panelRoomSubtitle.textContent = `Room ${code} • Live over internet`;
-    modalConnStatus.innerHTML = `<span class="status-dot online"></span><span>Live over internet</span>`;
+    roomPillText.textContent = loc.roomPillOnline(code);
+    panelRoomSubtitle.textContent = loc.subtitleOnline(code);
+    modalConnStatus.innerHTML = `<span class="status-dot online"></span><span>${escapeHtml(loc.statusOnline)}</span>`;
   } else if (status === 'connecting') {
-    roomPillText.textContent = `Room ${code}…`;
-    panelRoomSubtitle.textContent = `Room ${code} • Connecting…`;
-    modalConnStatus.innerHTML = `<span class="status-dot connecting"></span><span>Connecting to live relay…</span>`;
+    roomPillText.textContent = loc.roomPillConnecting(code);
+    panelRoomSubtitle.textContent = loc.subtitleConnecting(code);
+    modalConnStatus.innerHTML = `<span class="status-dot connecting"></span><span>${escapeHtml(loc.statusConnecting)}</span>`;
   } else {
-    roomPillText.textContent = `Room ${code} (Local)`;
-    panelRoomSubtitle.textContent = `Room ${code} • Local tab sync`;
-    modalConnStatus.innerHTML = `<span class="status-dot local-only"></span><span>Local browser-tab sync (offline relay)</span>`;
+    roomPillText.textContent = loc.roomPillLocal(code);
+    panelRoomSubtitle.textContent = loc.subtitleLocal(code);
+    modalConnStatus.innerHTML = `<span class="status-dot local-only"></span><span>${escapeHtml(loc.statusLocal)}</span>`;
   }
 }
 
@@ -627,7 +721,27 @@ function escapeHtml(str) {
   });
 }
 
-// ==================== THEME PICKER ====================
+// ==================== THEME, MAT & ENGRAVING PICKER ====================
+
+function setStyleTab(tabId) {
+  state.styleTab = tabId;
+  styleTabBtns.forEach((btn) => {
+    const active = btn.dataset.styleTab === tabId;
+    btn.classList.toggle('active', active);
+    btn.setAttribute('aria-selected', String(active));
+  });
+  for (const [k, el] of Object.entries(stylePanes)) {
+    if (el) el.classList.toggle('hidden', k !== tabId);
+  }
+}
+
+styleTabBtns.forEach((btn) => {
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    soundEngine.playTick(1.0);
+    setStyleTab(btn.dataset.styleTab);
+  });
+});
 
 function renderThemePicker() {
   const active = DICE_THEMES[state.theme] || DICE_THEMES.obsidian;
@@ -635,23 +749,167 @@ function renderThemePicker() {
   themeBtnDot.style.borderColor = active.accent;
 
   themeGrid.innerHTML = '';
-  for (const t of Object.values(DICE_THEMES)) {
+  for (const themeObj of Object.values(DICE_THEMES)) {
+    const label = getDiceThemeLabel(themeObj);
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = `theme-option${t.id === state.theme ? ' active' : ''}`;
+    btn.className = `theme-option${themeObj.id === state.theme ? ' active' : ''}`;
     btn.innerHTML = `
-      <span class="theme-swatch" style="background:${t.swatch}; border-color:${t.accent}"></span>
-      <span>${t.name}</span>
+      <span class="theme-swatch" style="background:${themeObj.swatch}; border-color:${themeObj.accent}"></span>
+      <span class="theme-option-text">
+        <span class="theme-option-name">${escapeHtml(label.name)}</span>
+        <span class="theme-option-cat">${escapeHtml(label.category)}</span>
+      </span>
     `;
     btn.addEventListener('click', () => {
-      state.theme = t.id;
-      localStorage.setItem('dice3d_theme', t.id);
+      state.theme = themeObj.id;
+      localStorage.setItem('dice3d_theme', themeObj.id);
       network.setProfile(state.playerName, state.theme);
+      diceScene.previewTheme(themeObj.id);
       renderThemePicker();
-      themePopover.classList.add('hidden');
-      showToast(`Dice style: ${t.name}`);
+      soundEngine.playMaterialPreview(themeObj.id);
+      showToast(t().toastDiceSet(getDiceThemeLabel(themeObj).name));
     });
     themeGrid.appendChild(btn);
+  }
+
+  if (trayGrid) {
+    trayGrid.innerHTML = '';
+    for (const tr of Object.values(TRAY_THEMES)) {
+      const label = getTrayThemeLabel(tr);
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `theme-option tray-option${tr.id === state.trayTheme ? ' active' : ''}`;
+      btn.innerHTML = `
+        <span class="theme-swatch tray-swatch" style="background:${tr.swatch}; border-color:${tr.accent}"></span>
+        <span class="theme-option-text">
+          <span class="theme-option-name">${escapeHtml(label.name)}</span>
+          <span class="theme-option-cat">${escapeHtml(label.category)}</span>
+        </span>
+      `;
+      btn.addEventListener('click', () => {
+        state.trayTheme = tr.id;
+        localStorage.setItem('dice3d_tray', tr.id);
+        diceScene.setTrayTheme(tr.id);
+        renderThemePicker();
+        soundEngine.playTick(0.95);
+        showToast(t().toastMat(getTrayThemeLabel(tr).name));
+      });
+      trayGrid.appendChild(btn);
+    }
+  }
+
+  if (engravingGrid) {
+    engravingGrid.innerHTML = '';
+    for (const eng of MAT_ENGRAVINGS) {
+      const label = getEngravingLabel(eng);
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `theme-option engraving-option${eng.id === state.matEngraving ? ' active' : ''}`;
+      btn.innerHTML = `
+        <span class="crest-icon-box">${CREST_ICONS[eng.id] || CREST_ICONS.compass}</span>
+        <span class="theme-option-text">
+          <span class="theme-option-name">${escapeHtml(label.name)}</span>
+          <span class="theme-option-cat">${escapeHtml(label.group)}</span>
+        </span>
+      `;
+      btn.addEventListener('click', () => {
+        state.matEngraving = eng.id;
+        localStorage.setItem('dice3d_engraving', eng.id);
+        diceScene.setMatEngraving(eng.id);
+        renderThemePicker();
+        soundEngine.playTick(1.02);
+        showToast(t().toastEngraving(getEngravingLabel(eng).name));
+      });
+      engravingGrid.appendChild(btn);
+    }
+  }
+}
+
+// ==================== LANGUAGE PICKER & I18N ====================
+
+function renderLanguagePicker() {
+  const meta = getLangMeta(state.lang);
+  if (langBtnCode) langBtnCode.textContent = meta.short;
+  if (!langListEl) return;
+
+  langListEl.innerHTML = '';
+  for (const item of SUPPORTED_LANGUAGES) {
+    const active = item.code === state.lang;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `lang-option${active ? ' active' : ''}`;
+    btn.setAttribute('aria-pressed', String(active));
+    btn.innerHTML = `
+      <span class="lang-option-left">
+        <span class="lang-badge">${item.short}</span>
+        <span class="lang-option-meta">
+          <span class="lang-option-name">${escapeHtml(item.nativeName)}</span>
+          <span class="lang-option-region">${escapeHtml(item.region)}</span>
+        </span>
+      </span>
+      ${active ? '<span class="lang-check" aria-hidden="true">✓</span>' : ''}
+    `;
+    btn.addEventListener('click', () => {
+      setLanguage(item.code, { notify: true });
+      if (langPopover) langPopover.classList.add('hidden');
+      if (langBtn) langBtn.setAttribute('aria-expanded', 'false');
+    });
+    langListEl.appendChild(btn);
+  }
+}
+
+function applyTranslations() {
+  const loc = t();
+  const meta = getLangMeta(state.lang);
+  document.documentElement.lang = meta.htmlLang;
+  document.title = loc.pageTitle;
+
+  document.querySelectorAll('[data-i18n]').forEach((el) => {
+    const key = el.dataset.i18n;
+    if (typeof loc[key] === 'string') el.textContent = loc[key];
+  });
+  document.querySelectorAll('[data-i18n-html]').forEach((el) => {
+    const key = el.dataset.i18nHtml;
+    if (typeof loc[key] === 'string') el.innerHTML = loc[key];
+  });
+  document.querySelectorAll('[data-i18n-title]').forEach((el) => {
+    const key = el.dataset.i18nTitle;
+    if (typeof loc[key] === 'string') el.title = loc[key];
+  });
+  document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+    const key = el.dataset.i18nPlaceholder;
+    if (typeof loc[key] === 'string') el.placeholder = loc[key];
+  });
+  document.querySelectorAll('[data-i18n-aria]').forEach((el) => {
+    const key = el.dataset.i18nAria;
+    if (typeof loc[key] === 'string') el.setAttribute('aria-label', loc[key]);
+  });
+
+  rollBtnLabel.textContent = state.secretRoll ? loc.secretRollBtn : loc.rollBtn;
+
+  renderLanguagePicker();
+  renderDiceButtons();
+  renderThemePicker();
+  renderPeers(network.getPeerList());
+  renderHistory();
+  updateConnectionUI(network.status, network.roomCode);
+
+  if (!resultBanner.classList.contains('hidden') && state.lastBannerRoll) {
+    showResultBanner(state.lastBannerRoll, state.lastBannerIsLocal);
+  }
+}
+
+function setLanguage(langCode, { notify = false } = {}) {
+  if (!TRANSLATIONS[langCode]) return;
+  const changed = state.lang !== langCode;
+  state.lang = langCode;
+  localStorage.setItem('dice3d_lang', langCode);
+  applyTranslations();
+  if (notify && changed) {
+    soundEngine.playTick(1.04, state.theme);
+    const meta = getLangMeta(langCode);
+    showToast(t().toastLanguageChanged(meta.nativeName));
   }
 }
 
@@ -760,19 +1018,18 @@ clearPoolBtn.addEventListener('click', () => {
 instantModeChk.addEventListener('change', () => {
   state.instantMode = instantModeChk.checked;
   renderDiceButtons();
-  showToast(state.instantMode ? '1-Tap Roll enabled' : 'Dice Pool mode enabled');
+  showToast(state.instantMode ? t().toastInstantOn : t().toastInstantOff);
 });
 
 secretRollChk.addEventListener('change', () => {
   state.secretRoll = secretRollChk.checked;
   rollBtn.classList.toggle('secret-active', state.secretRoll);
-  rollBtnLabel.textContent = state.secretRoll ? 'SECRET ROLL' : 'ROLL';
+  if (controlDock) controlDock.classList.toggle('secret-active', state.secretRoll);
+  if (arenaWrap) arenaWrap.classList.toggle('secret-active', state.secretRoll);
+  diceScene.setSecretMode(state.secretRoll);
+  rollBtnLabel.textContent = state.secretRoll ? t().secretRollBtn : t().rollBtn;
   soundEngine.playTick(state.secretRoll ? 0.78 : 1.12);
-  showToast(
-    state.secretRoll
-      ? 'Secret Roll ON — only you can see your rolls'
-      : 'Public Roll ON — shared with everyone in room'
-  );
+  showToast(state.secretRoll ? t().toastSecretOn : t().toastSecretOff);
 });
 
 modMinusBtn.addEventListener('click', () => {
@@ -790,8 +1047,15 @@ resultBanner.addEventListener('click', () => {
   resultBanner.classList.add('hidden');
 });
 
-// Keyboard shortcut: Space to roll
+// Keyboard shortcuts: Space to roll, Escape to close popovers/modal
 window.addEventListener('keydown', (e) => {
+  if (e.code === 'Escape') {
+    themePopover.classList.add('hidden');
+    if (langPopover) langPopover.classList.add('hidden');
+    if (langBtn) langBtn.setAttribute('aria-expanded', 'false');
+    closeRoomModal();
+    return;
+  }
   if (e.code !== 'Space') return;
   const tag = document.activeElement?.tagName;
   if (tag === 'INPUT' || tag === 'TEXTAREA') return;
@@ -800,15 +1064,32 @@ window.addEventListener('keydown', (e) => {
   triggerLocalRoll();
 });
 
+// Language popover
+if (langBtn && langPopover) {
+  langBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    themePopover.classList.add('hidden');
+    const willOpen = langPopover.classList.contains('hidden');
+    langPopover.classList.toggle('hidden', !willOpen);
+    langBtn.setAttribute('aria-expanded', String(willOpen));
+  });
+}
+
 // Theme popover
 themeBtn.addEventListener('click', (e) => {
   e.stopPropagation();
+  if (langPopover) langPopover.classList.add('hidden');
+  if (langBtn) langBtn.setAttribute('aria-expanded', 'false');
   themePopover.classList.toggle('hidden');
 });
 
 document.addEventListener('click', (e) => {
-  if (!themePopover.contains(e.target) && e.target !== themeBtn) {
+  if (!themePopover.contains(e.target) && !themeBtn.contains(e.target)) {
     themePopover.classList.add('hidden');
+  }
+  if (langPopover && !langPopover.contains(e.target) && !langBtn.contains(e.target)) {
+    langPopover.classList.add('hidden');
+    if (langBtn) langBtn.setAttribute('aria-expanded', 'false');
   }
 });
 
@@ -820,7 +1101,7 @@ soundBtn.addEventListener('click', () => {
   soundBtn.setAttribute('aria-pressed', String(isMuted));
   soundOnIcon.classList.toggle('hidden', isMuted);
   soundOffIcon.classList.toggle('hidden', !isMuted);
-  showToast(isMuted ? 'Sound muted' : 'Sound on');
+  showToast(isMuted ? t().toastMuted : t().toastUnmuted);
 });
 
 // History sidebar toggle
@@ -865,7 +1146,7 @@ roomModalBackdrop.addEventListener('click', (e) => {
 });
 
 playerNameInput.addEventListener('input', () => {
-  const val = playerNameInput.value.trim().slice(0, 20) || 'Player';
+  const val = playerNameInput.value.trim().slice(0, 20) || t().defaultPlayer;
   state.playerName = val;
   localStorage.setItem('dice3d_name', val);
   network.setProfile(state.playerName, state.theme);
@@ -874,18 +1155,18 @@ playerNameInput.addEventListener('input', () => {
 createRoomBtn.addEventListener('click', () => {
   const code = generateRoomCode();
   network.joinRoom(code);
-  showToast(`Created room ${code}`);
+  showToast(t().toastCreatedRoom(code));
 });
 
 function submitJoinRoom() {
   const code = sanitizeRoomCode(joinCodeInput.value);
   if (code.length < 3) {
-    showToast('Enter a room code (at least 3 letters/numbers)');
+    showToast(t().toastInvalidCode);
     return;
   }
   joinCodeInput.value = '';
   network.joinRoom(code);
-  showToast(`Joined room ${code}`);
+  showToast(t().toastJoinedRoom(code));
 }
 
 joinRoomBtn.addEventListener('click', submitJoinRoom);
@@ -897,9 +1178,9 @@ copyCodeBtn.addEventListener('click', async () => {
   if (!network.roomCode) return;
   try {
     await navigator.clipboard.writeText(network.roomCode);
-    showToast(`Copied room code: ${network.roomCode}`);
+    showToast(t().toastCopiedCode(network.roomCode));
   } catch {
-    showToast(`Room code: ${network.roomCode}`);
+    showToast(t().toastRoomCodeFallback(network.roomCode));
   }
 });
 
@@ -908,23 +1189,20 @@ copyLinkBtn.addEventListener('click', async () => {
   const link = getShareUrl(network.roomCode);
   try {
     await navigator.clipboard.writeText(link);
-    showToast('Invite link copied!');
+    showToast(t().toastCopiedLink);
   } catch {
-    showToast('Copy the URL from your address bar to invite others');
+    showToast(t().toastCopyLinkFallback);
   }
 });
 
 leaveRoomBtn.addEventListener('click', () => {
   network.leaveRoom();
-  showToast('Left room — back to Solo mode');
+  showToast(t().toastLeftRoom);
 });
 
 // ==================== INITIALIZATION ====================
 
-renderDiceButtons();
-renderThemePicker();
-renderPeers(network.getPeerList());
-renderHistory();
+applyTranslations();
 
 // Refresh relative timestamps in history every 30s
 setInterval(() => {
@@ -943,5 +1221,5 @@ const urlParams = new URLSearchParams(window.location.search);
 const initialRoom = sanitizeRoomCode(urlParams.get('room'));
 if (initialRoom && initialRoom.length >= 3) {
   network.joinRoom(initialRoom);
-  showToast(`Joined shared room ${initialRoom}`);
+  showToast(t().toastJoinedShared(initialRoom));
 }
